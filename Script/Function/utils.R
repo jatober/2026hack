@@ -42,10 +42,21 @@ zapply <- function(z, X) { Z <- sweep(sweep(X[, z$cols, drop = FALSE], 2, z$mu),
 
 # --- pseudobulk → 도너 × 유전자 log2(CPM+1) ------------------------------------
 # cells = Subclass 이름들 ("ALL" = 전체). 도너별로 UMI 를 합친 뒤 CPM. 세포 < min_cells 인 도너는 NA 행
+# "ALL" 이고 pb$all (미리 만든 도너 × 전체 pseudobulk) 이 있으면 그걸 씀
 pb_logcpm <- function(pb, cells, genes = colnames(pb$sums), min_cells = 20) {
   g <- pb$groups
   donors <- sort(unique(g$donor))
   if (!length(genes)) return(matrix(NA_real_, length(donors), 0, dimnames = list(donors, NULL)))
+  if (identical(cells, "ALL") && !is.null(pb$all)) {
+    A <- pb$all$sums; lib <- Matrix::rowSums(A)
+    X0 <- log2(sweep(as.matrix(A[, genes, drop = FALSE]), 1, pmax(lib, 1), "/") * 1e6 + 1)
+    nc <- pb$all$n_cells[rownames(A)]
+    X0[lib == 0 | (!is.na(nc) & nc < min_cells), ] <- NA
+    i <- match(donors, rownames(A))                                       # pb$all 에 없는 도너 → NA 행
+    X <- matrix(NA_real_, length(donors), length(genes)); X[!is.na(i), ] <- X0[i[!is.na(i)], ]
+    dimnames(X) <- list(donors, genes)
+    return(X)
+  }
   keep <- if (identical(cells, "ALL")) seq_len(nrow(g)) else which(g$celltype %in% cells)
   D <- Matrix::sparseMatrix(i = match(g$donor[keep], donors), j = seq_along(keep), x = 1, dims = c(length(donors), length(keep)))
   S <- D %*% pb$sums[keep, , drop = FALSE]

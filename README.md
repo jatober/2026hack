@@ -10,7 +10,7 @@
 ## 이 저장소의 목표: **Aβ(6e10) 회귀 하나**
 
 챌린지 타깃 중 회백질 6e10 % 양성 면적(Aβ 플라크)만 본다. 타깃은 `Script/config.R` 의 `TARGET <- "6e10"` 한 곳.
-3(회귀)·4(예측)·5(유전자 세트)·6(MTG ridge) 모두 이 하나만 회귀·예측·평가한다 (지표: CCC, 원 단위 %).
+3(회귀)·4(예측)·5(MTG ridge) 모두 이 하나만 회귀·예측·평가한다 (지표: CCC, 원 단위 %).
 1(준비)은 타깃과 무관하게 모든 정답 컬럼을 도너 표에 남긴다.
 
 ## 챌린지 과제 (참고)
@@ -60,28 +60,22 @@ AD 기전을 14개로 나눠(논문 정리는 Obsidian `PROJECTS/HACK_2026/Mecha
 유전자 목록의 정본: `Script/Function/mechanism_genes.R` (노트와 같은 id).
 
 ```
-2026hack/
-├── Script/
-│   ├── config.R                경로 / 영역 / 파라미터 단일 소스
-│   ├── Function/
-│   │   ├── mechanism_genes.R   기전 14개: 세포타입, up/down 유전자, 가설 타깃, 근거 논문
-│   │   ├── h5ad_stream.R       hdf5r 스트리밍 (for_rows), toy 용 h5ad 쓰기
-│   │   ├── labels.R            순서형 등급 / 정량 컬럼 / 제출 컬럼
-│   │   ├── metrics.R           QWK·CCC (공식 지표)
-│   │   └── fread.i.o.R         Fread/Fwrite, save_rds/read_rds
-│   ├── 1.Prep.R                obs → 도너 표(공변량 cov_* + 타깃 y_*) + 도너 × Subclass pseudobulk (스트리밍 1회)
-│   ├── 2.Mechanism_score.R     기전 세포타입 pseudobulk log2CPM → train 기준 z → 부호 평균 = 기전 점수
-│   ├── 3.Regression.R          6e10 ~ A 기전별 / B 유전자별 / C 기전 동시 (공변량 보정) + D 영역 간 재현
-│   ├── 4.Predict.R             기전 점수 ridge → val(STG)·test(ITG) 6e10 CCC
-│   ├── 5.Pathology_score.R     Aβ 문헌 세트(A1~A3) 점수 + Subclass × 유전자 탐색 → 6e10 Spearman
-│   ├── 6.MTG_6e10.R            MTG 만으로 6e10: 블록(전체·Subclass별 pseudobulk·구성비·공변량) ridge + stacking, 도너 CV CCC
-│   └── 99.Toy_data.R           기전 유전자 이름이 들어간 가짜 h5ad (신호를 심어 둔 기전만 β≠0)
-├── slurm/run.sh
-├── HACKLOG.md
-└── docs/challenge_wiki.md
+2026hack/Script/
+├── config.R              DATA_DIR (/BiO2/Store/Dream-challenge) · OUT_DIR (./out) · TARGET · 파일 찾기
+├── Function/
+│   ├── utils.R           Fread/Fwrite, save_rds/read_rds, ccc, z, pseudobulk → log2CPM / 구성비 CLR
+│   ├── h5ad.R            hdf5r 로 obs·var 읽기 + layers/UMIs 스트리밍 (for_rows)
+│   └── mechanism_genes.R 기전 14개: 세포타입, up/down 유전자, 가설 타깃, 근거 논문
+├── 1.Prep.R              h5ad → out/<region>/donors.tsv (공변량 cov_* + y_*) + pb.rds (도너 × Subclass UMI 합)
+├── 2.Mechanism.R         기전 세포타입 log2CPM → train z → 부호 평균 = out/<region>/mech_score.tsv, mech_gene.tsv
+├── 3.Regression.R        6e10 ~ A 기전별 / B 유전자별 / C 동시 + D 영역 간 재현 → out/3_Regression/
+├── 4.Predict.R           기전 점수 ridge → val(STG)·test(ITG) 6e10 CCC → out/4_Predict/metrics.tsv
+├── 5.MTG_6e10.R          MTG 만: 블록(전체·Subclass별·구성비·공변량) ridge + stacking, 도너 CV CCC → out/5_MTG_6e10/
+└── 99.Toy_data.R         로컬 연습용 가짜 h5ad (work_toy/)
 ```
 
-데이터 폴더 `BASE_DIR`: `raw/` → `1_Donor/`, `1_Pseudobulk/` → `2_Mechanism/{score,gene}/` → `3_Regression/` → `4_Predict/`.
+데이터는 `/BiO2/Store/Dream-challenge/` 아래에서 파일 이름(`SEAAD_<MTG|A9|STG|ITG>_*.h5ad`, `validation*.csv`, `test*.csv`)으로 찾는다 (하위 폴더 OK).
+다른 곳이면 `SEAAD_DATA`, 산출물 위치는 `SEAAD_OUT` 환경변수로 바꾼다 (기본 `2026hack/out/`).
 
 ### 회귀 설계 (`3.Regression.R`)
 - 영역(MTG, A9, STG, ITG)마다 **따로** 회귀 — 같은 도너가 MTG·A9 에 두 번 나오므로 합치지 않는다.
@@ -90,34 +84,25 @@ AD 기전을 14개로 나눠(논문 정리는 Obsidian `PROJECTS/HACK_2026/Mecha
 - A·B 는 (영역 × 타깃) 안에서 BH FDR. C 는 drop-one ΔR² 로 "다른 기전을 보정해도 남는 몫".
 - D: MTG 에서 FDR 통과한 연결이 A9·STG·ITG 에서 같은 부호인지 (STG·ITG 정답은 여기서만 씀).
 
-## 실행
+## 실행 (서버, 2026hack/ 에서)
 
 ```bash
-# 영역별 1 (스트리밍, 영역당 10~20분)
-for r in itg stg mtg a9; do sbatch -J prep_$r -c 4 --mem=48G slurm/run.sh Rscript Script/1.Prep.R $r; done
-# 1 이 다 끝나면 2 → 3 → 4 (가벼움, RStudio 에서 섹션별로 돌려도 됨)
-sbatch -J mech -c 4 --mem=32G slurm/run.sh bash -c "Rscript Script/2.Mechanism_score.R && Rscript Script/3.Regression.R && Rscript Script/4.Predict.R"
+git clone https://github.com/jatober/2026hack.git && cd 2026hack && git checkout claude
+Rscript -e 'source("Script/config.R")'     # 데이터 파일 4개 + 정답 csv 가 잡히는지 확인
+# 1: 영역별 스트리밍 (영역당 10~20분)
+for r in itg stg mtg a9; do sbatch -J prep_$r -c 4 --mem=64G slurm/run.sh Rscript Script/1.Prep.R $r; done
+# 2 → 3 → 4, 5 (가벼움)
+sbatch -J mech -c 4 --mem=32G slurm/run.sh bash -c "Rscript Script/2.Mechanism.R && Rscript Script/3.Regression.R && Rscript Script/4.Predict.R && Rscript Script/5.MTG_6e10.R"
 ```
 
-MTG 만 받았을 때 6e10 (1.Prep.R mtg 다음, 수 분):
+SLURM 없이 그냥 돌릴 때: `Rscript Script/1.Prep.R mtg` 처럼 바로 실행하거나 RStudio 에서 섹션별로.
 
-```bash
-sbatch -J prep_mtg -c 4 --mem=48G slurm/run.sh Rscript Script/1.Prep.R mtg
-sbatch -J mtg6e10 -c 4 --mem=16G slurm/run.sh Rscript Script/6.MTG_6e10.R
-```
-
-toy 로 한 바퀴 (RStudio, 1분):
+toy 로 한 바퀴 (로컬, 1분):
 
 ```r
-USE_TOY <- TRUE
-source("Script/99.Toy_data.R"); source("Script/1.Prep.R"); source("Script/2.Mechanism_score.R")
-source("Script/3.Regression.R")   # C_joint: 6e10←M02 가 가장 크면 정상
-source("Script/4.Predict.R")
-rm(USE_TOY)
+Sys.setenv(SEAAD_DATA = "work_toy/raw", SEAAD_OUT = "work_toy/out")
+for (s in c("99.Toy_data", "1.Prep", "2.Mechanism", "3.Regression", "4.Predict", "5.MTG_6e10")) source(paste0("Script/", s, ".R"))
 ```
-
-결과: `3_Regression/{A_mechanism,B_gene,C_joint,D_replication}.tsv`, `3_Regression/plot/*.png`, `4_Predict/metrics.tsv`.
-숫자·해석은 `HACKLOG.md` 와 Obsidian 기전 노트의 "회귀 결과" 칸에.
 
 ## 주의
 

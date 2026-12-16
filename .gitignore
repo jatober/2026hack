@@ -8,3 +8,4 @@ work_*/
 logs/*.log
 .Rproj.user/
 Rplots.pdf
+out/

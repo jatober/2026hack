@@ -32,7 +32,11 @@
   - 세트별 추가·제거는 `mechanism_genes.R` 주석 참고
   - toy (99→1→2→3→4): 기전 14개 모두 계산됨. C_joint 6e10←M02 β 1.03 (ΔR² 0.19, 1위), val/test CCC 0.82/0.95 — 연결 확인용
 
-## MTG 6e10 (6.MTG_6e10.R, 도너 CV CCC)
+- **서버 데이터 경로 기준으로 간결화** (`/BiO2/Store/Dream-challenge/`): config 가 파일 이름으로 h5ad·정답 csv 를 찾음, 산출물 `out/<region>/`.
+  Function 5개 → `utils.R`·`h5ad.R` 2개, 5.Pathology_score 삭제, 6.MTG_6e10 → 5.MTG_6e10 (STACK 하나만). 2,010 → 911 줄.
+  toy: 4.Predict val/test CCC 0.99/0.92, 5 에서 ALL 0.69·Microglia-PVM 0.36 — 연결 확인용.
+
+## MTG 6e10 (5.MTG_6e10.R, 도너 CV CCC)
 
 | 날짜 | 설정 | 1위 블록 CCC | ALL | STACK_ridge | 상위 세포타입 | 메모 |
 |---|---|---|---|---|---|---|

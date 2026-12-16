@@ -1,6 +1,6 @@
 # HACKLOG
 
-결과 숫자 기록. 한 줄 = 한 실행. `tag` 는 `Script/4.Train.R` 이 찍는 것 그대로.
+결과 숫자 기록. 한 줄 = 한 실행. `tag` 는 `Script/4.Predict.R` 이 찍는 것 그대로.
 
 ## 2026-12-16
 
@@ -14,8 +14,30 @@
   CLI 옵션 제거 → 스크립트 맨 위 설정 블록. 표는 tsv(Fread/Fwrite), pseudobulk 는 rds. 4.Train 에 OOF 그림 추가.
   toy (`source()` 로 99→1→4): ridge val/test ADNC QWK 0.93/0.94, rf 0.87/0.92.
 
-## 결과 표
+- **방향 전환: 기전별 발현 → 병리 회귀.** 기존 0~4·99 스크립트 삭제 (feature 블랙박스 예측 대신 해석 가능한 기전 단위로).
+  기전 10개 (`Script/Function/mechanism_genes.R`) × 세포타입 pseudobulk → 기전 점수 → 영역별 공변량 보정 회귀 (A 기전 / B 유전자 / C 동시 / D 재현) → 기전 점수 ridge 예측.
+  toy: C_joint 에서 심어 둔 연결 복원 (6e10←M02 β 0.64, AT8←M06 0.69, GFAP←M03 0.88), D 부호 일치 0.98~1.00,
+  4.Predict val/test ADNC QWK 0.96/0.88, 6e10·AT8 CCC 0.87/0.85 — 연결 확인용.
+- **6.MTG_6e10.R** 추가: MTG 하나로 6e10 만. 블록(ALL·Subclass별 pseudobulk log2CPM·COMP·COV)마다 폴드 안 |r| 상위 300 유전자 → dual ridge (LOO λ) → SD 보정 → STACK.
+  toy (3×5-fold): STACK_ridge CCC 0.87, ALL 0.80, Microglia-PVM 0.57 — 심어 둔 미세아교 신호 복원 확인용.
 
-| 날짜 | tag | cv ADNC QWK | val ADNC QWK | test ADNC QWK | cv CCC(6e10,AT8) | val CCC | test CCC | 메모 |
-|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | |
+## MTG 6e10 (6.MTG_6e10.R, 도너 CV CCC)
+
+| 날짜 | 설정 | 1위 블록 CCC | ALL | STACK_ridge | 상위 세포타입 | 메모 |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+## 기전 회귀 결과 (MTG 기준, std β, * FDR<0.05)
+
+| 날짜 | 타깃 | 상위 기전 (A) | 동시 회귀 ΔR² 상위 (C) | A9/STG/ITG 부호 일치 (D) | 메모 |
+|---|---|---|---|---|---|
+| | 6e10 | | | | |
+| | AT8 | | | | |
+| | GFAP | | | | |
+| | NeuN | | | | |
+
+## 예측 결과 표 (4.Predict)
+
+| 날짜 | tag | val ADNC QWK | test ADNC QWK | val CCC(6e10,AT8) | test CCC | 메모 |
+|---|---|---|---|---|---|---|
+| | | | | | | |

@@ -1,8 +1,7 @@
 #!/bin/bash
 # 아무 단계나 SLURM 으로 돌리는 래퍼 (작업 디렉토리 = 2026hack/, config.R 의 상대경로 기준). 서버 경로는 아래 "한 번만 고치기" 에서.
-#   sbatch -J donors -c 4  --mem=64G  slurm/run.sh Rscript Script/1.Donors.R mtg,a9,stg,itg
-#   sbatch -J pb_mtg -c 4  --mem=48G  slurm/run.sh Rscript Script/2.Pseudobulk.R mtg
-#   sbatch -J train  -c 16 --mem=16G  slurm/run.sh Rscript Script/4.Train.R
+#   sbatch -J prep_mtg -c 4 --mem=48G slurm/run.sh Rscript Script/1.Prep.R mtg
+#   sbatch -J reg      -c 4 --mem=32G slurm/run.sh Rscript Script/3.Regression.R
 # 로그: logs/<jobname>_<jobid>.log (제출한 폴더 기준, sbatch -o 로 바꿀 수 있음)
 #SBATCH -J seaad
 #SBATCH -o logs/%x_%j.log

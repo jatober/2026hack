@@ -21,11 +21,12 @@ if (!exists("USE_TOY")) USE_TOY <- FALSE
 ## ============================================================
 ROOT <- if (USE_TOY) file.path(getwd(), "work_toy") else BASE_DIR
 
-RAW_DIR   <- file.path(ROOT, "raw")            # 원본 h5ad + 정답 csv (0.Download.R, 이전 00_download 과 같은 폴더)
-DONOR_DIR <- file.path(ROOT, "1_Donor")        # 도너 표, 도너 × 세포타입 세포 수 (1.Donors.R)
-PB_DIR    <- file.path(ROOT, "2_Pseudobulk")   # 도너 × 세포타입 UMI 합 (2.Pseudobulk.R)
-FEAT_DIR  <- file.path(ROOT, "3_Feature")      # 도너 단위 feature (3.Features.R)
-MODEL_DIR <- file.path(ROOT, "4_Model")        # 지표·예측·그림 (4.Train.R)
+RAW_DIR   <- file.path(ROOT, "raw")            # 원본 h5ad + 정답 csv (서버에서 받아 둔 것)
+DONOR_DIR <- file.path(ROOT, "1_Donor")        # 도너 표, 도너 × 세포타입 세포 수 (1.Prep.R)
+PB_DIR    <- file.path(ROOT, "1_Pseudobulk")   # 도너 × Subclass UMI 합 (1.Prep.R)
+MECH_DIR  <- file.path(ROOT, "2_Mechanism")    # 기전 점수 + 기전 유전자 발현 (2.Mechanism_score.R)
+REG_DIR   <- file.path(ROOT, "3_Regression")   # 회귀 계수 표 + 그림 (3.Regression.R)
+PRED_DIR  <- file.path(ROOT, "4_Predict")      # 기전 점수로 예측한 val/test 점수 (4.Predict.R)
 
 # ----------------------------------------------------------------------------
 # 영역(= h5ad 하나) 목록
@@ -59,12 +60,14 @@ UMI_LAYER       <- "layers/UMIs"
 # 산출물 파일 이름 규칙 (스크립트끼리는 이 함수로만 주고받는다)
 #   donors_tsv("mtg")               -> 1_Donor/mtg/donors.tsv              도너당 1행: 공변량 + 타깃(y_*) + n_cells
 #   counts_tsv("mtg", "Subclass")   -> 1_Donor/mtg/counts_Subclass.tsv     도너 × 세포타입 세포 수
-#   pb_rds("mtg", "Subclass")       -> 2_Pseudobulk/mtg/pb_Subclass.rds    list(sums = 그룹 × 유전자 dgCMatrix, groups, genes)
-#   feat_tsv("pb_Subclass", "mtg")  -> 3_Feature/pb_Subclass/mtg.tsv       도너 × feature
+#   pb_rds("mtg", "Subclass")       -> 1_Pseudobulk/mtg/pb_Subclass.rds    list(sums = 그룹 × 유전자 dgCMatrix, groups, genes)
+#   score_tsv("mtg")                -> 2_Mechanism/score/mtg.tsv           도너 × 기전 점수 (M01_Abeta ...)
+#   gene_tsv("mtg")                 -> 2_Mechanism/gene/mtg.tsv            도너 × "기전|유전자" z 값 (구성비는 "M07|Sst")
 donors_tsv <- function(region)        file.path(DONOR_DIR, region, "donors.tsv")
 counts_tsv <- function(region, level) file.path(DONOR_DIR, region, paste0("counts_", level, ".tsv"))
 pb_rds     <- function(region, level) file.path(PB_DIR, region, paste0("pb_", level, ".rds"))
-feat_tsv   <- function(set, region)   file.path(FEAT_DIR, set, paste0(region, ".tsv"))
+score_tsv  <- function(region)        file.path(MECH_DIR, "score", paste0(region, ".tsv"))
+gene_tsv   <- function(region)        file.path(MECH_DIR, "gene", paste0(region, ".tsv"))
 
-for (d in c(RAW_DIR, DONOR_DIR, PB_DIR, FEAT_DIR, MODEL_DIR)) dir.create(d, showWarnings = FALSE, recursive = TRUE)
+for (d in c(RAW_DIR, DONOR_DIR, PB_DIR, MECH_DIR, REG_DIR, PRED_DIR)) dir.create(d, showWarnings = FALSE, recursive = TRUE)
 message("[config] ROOT = ", ROOT, if (USE_TOY) "  (toy)" else "")

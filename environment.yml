@@ -8,9 +8,9 @@ dependencies:
   - r-hdf5r          # h5ad 스트리밍 읽기/쓰기 (Script/Function/h5ad_stream.R)
   - r-matrix         # 희소 행렬
   - r-data.table     # Fread / Fwrite
-  - r-ranger         # 4.Train 의 rf
-  - r-ggplot2        # 4.Train 의 그림
+  - r-mass           # 3.Regression 의 polr (순서형)
+  - r-ggplot2        # 3.Regression 의 그림
   - r-remotes
   - pigz             # fastSave
-  - aria2            # 0.Download 병렬 다운로드 (없으면 curl 로 대체)
+  - aria2            # 데이터 다운로드 (서버에서 수동)
   - curl

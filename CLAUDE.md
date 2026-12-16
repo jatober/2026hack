@@ -10,10 +10,11 @@ SEA-AD DREAM 챌린지(snRNA-seq → AD 병리 예측) 해커톤 코드. 과제�
 - **모든 스크립트는 R, 섹션 단위 인터랙티브(RStudio) 스타일.** Python·CLI 인자 파서(optparse 류)를 만들지 않는다.
   사용자의 다른 저장소(`~/Documents/Github/Lung_singlecell`, `CRC_organotropism`, `bioinfoRutils`) 스타일을 따른다:
   `library()` → `source("Script/config.R")` → `## ---- 설정 ----` 대문자 상수 → 함수 → `##Run` → `###Rstudio` 확인 섹션.
-  sbatch 용으로 1·2 만 첫 인자(영역 목록)를 받는다.
+  sbatch 용으로 1 만 첫 인자(영역 목록)를 받는다.
+- 분석 축은 **기전별 발현 → 병리 회귀**. 기전·유전자 세트는 `Script/Function/mechanism_genes.R` 한 곳, Obsidian `PROJECTS/HACK_2026/Mechanism/` 노트와 id 를 맞춘다.
 - **push 는 `claude` 브랜치로** (main 직접 push 금지).
 - 코드를 고친 뒤에는 로컬에서 toy 데이터(`USE_TOY <- TRUE` 후 `Script/99.Toy_data.R` → 1 → 4 를 `source()`, README 의 toy 블록)로 확인하고 push 한다.
-  로컬 R 패키지: hdf5r, Matrix, data.table, ranger, ggplot2 (로컬 R 4.3 은 `R_LIBS_USER=~/Library/R/4.3/library` 에 Matrix 1.6-5 바이너리, fastSave 없음 → base saveRDS).
+  로컬 R 패키지: hdf5r, Matrix, data.table, ggplot2, MASS (로컬 R 4.3 은 `R_LIBS_USER=~/Library/R/4.3/library` 에 Matrix 1.6-5 바이너리, fastSave 없음 → base saveRDS).
 - 경로·공통 파라미터는 `Script/config.R` 에서만 (`BASE_DIR`, 산출물 이름 규칙 `donors_tsv()` 등), 공용 함수는 `Script/Function/`.
   표는 `Fread`/`Fwrite` tsv (V1 = rownames), 객체는 `save_rds`/`read_rds` (fastSave pigz).
 
@@ -21,5 +22,5 @@ SEA-AD DREAM 챌린지(snRNA-seq → AD 병리 예측) 해커톤 코드. 과제�
 
 - h5ad 는 30GB+ → 절대 통째로 메모리에 올리지 않는다. `Script/Function/h5ad_stream.R` 의 `for_rows` 로 스트리밍.
 - val(STG)/test(ITG) 정답은 **평가에만** 쓴다. feature 변환·모델 선택은 train(MTG, A9) CV 기준.
-- CV 는 도너 단위 GroupKFold.
+- CV 는 도너 단위 GroupKFold. 회귀는 영역별로 (MTG·A9 같은 도너 중복).
 - 결과를 얻으면 `HACKLOG.md` 에 날짜·명령·숫자를 적는다.

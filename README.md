@@ -63,8 +63,10 @@ AD 기전을 14개로 나눠(논문 정리는 Obsidian `PROJECTS/HACK_2026/Mecha
 2026hack/Script/
 ├── Function/
 │   ├── utils.R           out_file, Fread/Fwrite, save_rds/read_rds, ccc, z, pseudobulk → log2CPM / 구성비 CLR
+│   ├── h5ad_stream.R     h5ad 읽기 (hdf5r): obs_columns, read_obs, read_var_names, for_rows (행 블록 스트리밍)
 │   └── mechanism_genes.R 기전 14개: 세포타입, up/down 유전자, 가설 타깃, 근거 논문
-├── 1.Prep.R              h5ad 스트리밍 (읽기 함수 포함) → out/<region>/donors.tsv (공변량 cov_* + y_*) + pb.rds (도너 × Subclass UMI 합)
+├── 0.Inspect_obs.R       실제 h5ad 하나의 구조·obs 를 화면으로 확인 (행렬은 안 읽음, 출력 파일 없음)
+├── 1.Prep.R              h5ad 스트리밍 → out/<region>/donors.tsv (공변량 cov_* + y_*) + pb.rds (도너 × Subclass UMI 합)
 ├── 2.Mechanism.R         기전 세포타입 log2CPM → train z → 부호 평균 = out/<region>/mech_score.tsv, mech_gene.tsv
 ├── 3.Regression.R        6e10 ~ A 기전별 / B 유전자별 / C 동시 + D 영역 간 재현 → out/3_Regression/
 ├── 4.Predict.R           기전 점수 ridge (발현만, 공변량·구성비 X) → val(STG)·test(ITG) 6e10 CCC → out/4_Predict/metrics.tsv
@@ -73,7 +75,7 @@ AD 기전을 14개로 나눠(논문 정리는 Obsidian `PROJECTS/HACK_2026/Mecha
 ```
 
 config 파일 없음 — 경로·설정은 **각 스크립트 맨 위 `## ---- 설정 ----`** 에 직접 쓴다.
-데이터 경로와 h5ad 파일 이름은 `1.Prep.R` 맨 위 (`DATA_DIR <- "/BiO2/Store/Dream-challenge"`, `H5AD`, `TRUTH`), 산출물은 모든 스크립트의 `OUT_DIR` (기본 `2026hack/out/`).
+데이터 경로와 h5ad 파일 이름은 `1.Prep.R` 맨 위 (`DATA_DIR <- "/BiO2/Store/Dream-challenge/data"`, `H5AD`, `TRUTH`), 산출물은 모든 스크립트의 `OUT_DIR` (기본 `2026hack/out/`).
 
 ### 회귀 설계 (`3.Regression.R`)
 - 영역(MTG, A9, STG, ITG)마다 **따로** 회귀 — 같은 도너가 MTG·A9 에 두 번 나오므로 합치지 않는다.
@@ -86,7 +88,7 @@ config 파일 없음 — 경로·설정은 **각 스크립트 맨 위 `## ---- �
 
 ```bash
 git clone https://github.com/jatober/2026hack.git && cd 2026hack && git checkout claude
-ls /BiO2/Store/Dream-challenge     # 1.Prep.R 의 H5AD / TRUTH 파일 이름과 같은지 확인
+ls /BiO2/Store/Dream-challenge/data     # 1.Prep.R 의 H5AD / TRUTH 파일 이름과 같은지 확인
 # 1: 영역별 스트리밍 (영역당 10~20분)
 for r in itg stg mtg a9; do sbatch -J prep_$r -c 4 --mem=64G slurm/run.sh Rscript Script/1.Prep.R $r; done
 # 2 → 3 → 4, 5 (가벼움)

@@ -26,7 +26,7 @@ source("Script/Function/metrics.R")
 
 ## ---- 설정 ----------------------------------------------------
 REGION     <- if (USE_TOY) "toy_tr" else "mtg"
-TARGET     <- "6e10"
+# TARGET 은 config.R ("6e10")
 LEVEL      <- "Subclass"
 MIN_CELLS  <- 20          # 도너 × 세포타입 세포 수 < 이 값이면 그 도너는 그 블록에서 결측
 MIN_DONOR  <- 0.7         # 세포 수 충분한 도너 비율이 이보다 낮은 세포타입 블록은 뺌

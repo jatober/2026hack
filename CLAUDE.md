@@ -11,7 +11,8 @@ SEA-AD DREAM 챌린지(snRNA-seq → AD 병리 예측) 해커톤 코드. 과제�
   사용자의 다른 저장소(`~/Documents/Github/Lung_singlecell`, `CRC_organotropism`, `bioinfoRutils`) 스타일을 따른다:
   `library()` → `source("Script/config.R")` → `## ---- 설정 ----` 대문자 상수 → 함수 → `##Run` → `###Rstudio` 확인 섹션.
   sbatch 용으로 1 만 첫 인자(영역 목록)를 받는다.
-- 분석 축은 **기전별 발현 → 병리 회귀**. 기전·유전자 세트는 `Script/Function/mechanism_genes.R` 한 곳, Obsidian `PROJECTS/HACK_2026/Mechanism/` 노트와 id 를 맞춘다.
+- **목표는 Aβ(6e10) 회귀 하나** (`config.R` 의 `TARGET`). 다른 병리(AT8·NeuN·GFAP·병기)는 회귀·예측하지 않는다.
+- 분석 축은 **기전별 발현 → 6e10 회귀**. 기전·유전자 세트는 `Script/Function/mechanism_genes.R` 한 곳, Obsidian `PROJECTS/HACK_2026/Mechanism/` 노트와 id 를 맞춘다.
 - **push 는 `claude` 브랜치로** (main 직접 push 금지).
 - 코드를 고친 뒤에는 로컬에서 toy 데이터(`USE_TOY <- TRUE` 후 `Script/99.Toy_data.R` → 1 → 4 를 `source()`, README 의 toy 블록)로 확인하고 push 한다.
   로컬 R 패키지: hdf5r, Matrix, data.table, ggplot2, MASS (로컬 R 4.3 은 `R_LIBS_USER=~/Library/R/4.3/library` 에 Matrix 1.6-5 바이너리, fastSave 없음 → base saveRDS).

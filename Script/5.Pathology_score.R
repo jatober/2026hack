@@ -1,16 +1,15 @@
-### 5. 병리 지표별 RNA 점수 — 6e10 · AT8 · NeuN · GFAP · aSyn · pTDP43
-# 목적: (A) 문헌 유전자 세트(Function/pathology_genes.R)로 도너별 점수를 만들고 각 지표와 Spearman 상관
+### 5. Aβ(6e10) RNA 점수 — 문헌 세트 + 데이터 기반 탐색
+# 목적: (A) 문헌 유전자 세트(Function/pathology_genes.R, target == "6e10" 인 세트만)로 도너별 점수를 만들고 6e10 와 Spearman 상관
 #       (B) 세트 안 유전자 하나하나의 상관 (어느 RNA 가 실제로 따라가는지)
-#       (C) 데이터 기반 탐색: Subclass × 유전자 전체를 train 에서 훑어 지표별 상위 유전자 → val/test 에서 재현 확인
+#       (C) 데이터 기반 탐색: Subclass × 유전자 전체를 train 에서 훑어 6e10 상위 유전자 → val/test 에서 재현 확인
 # 입력: 1.Prep.R 산출물 — 1_Donor/<region>/donors.tsv (y_*), 1_Pseudobulk/<region>/pb_Subclass.rds
 # 출력: 5_Pathology/score/<region>.tsv      도너 × 세트 점수
-#       5_Pathology/cor_sets.tsv            region × 세트 × 지표 rho (자기 지표 + 다른 지표 교차)
-#       5_Pathology/cor_genes.tsv           region × 세트 × 유전자 × 지표 rho
-#       5_Pathology/discover/<target>.tsv   Subclass × 유전자: train rho(mtg, a9 평균) + val/test rho
+#       5_Pathology/cor_sets.tsv            region × 세트 rho (6e10)
+#       5_Pathology/cor_genes.tsv           region × 세트 × 유전자 rho (6e10)
+#       5_Pathology/discover/6e10.tsv       Subclass × 유전자: train rho(mtg, a9 평균) + val/test rho
 #       5_Pathology/plot/*.png
 # 원칙: z 정규화(평균·SD)는 train 영역에서만 맞춘다. val/test 정답은 상관을 "확인"할 때만 쓴다.
-# 체크: cor_sets 에서 자기 지표 rho 가 train·val·test 모두 같은 부호인지.
-#       6e10 와 AT8 은 서로 강하게 상관하므로 교차 상관 열도 같이 볼 것 (특이성).
+# 체크: cor_sets 에서 6e10 rho 가 train·val·test 모두 같은 부호인지.
 
 library(data.table)
 library(Matrix)
@@ -25,10 +24,11 @@ PATH_DIR   <- file.path(ROOT, "5_Pathology")   # (config.R 이 다른 작업으�
 LEVEL      <- "Subclass"
 MIN_CELLS  <- 20         # 도너 × 세포타입 세포 수가 이보다 적으면 그 도너는 그 세포타입에서 결측
 CPM_MIN    <- 5          # (C) 탐색: train 평균 CPM 이 이보다 낮은 유전자는 뺌
-TOP_N      <- 50         # (C) 지표 × Subclass 당 저장할 상위 유전자 수 (양·음 각각)
+TOP_N      <- 50         # (C) Subclass 당 저장할 상위 유전자 수 (양·음 각각)
 TRAIN      <- regions_of("train")
 EVAL       <- c(regions_of("val"), regions_of("test"))
-TARGETS_Q  <- names(QUANT)                    # 6e10 AT8 NeuN GFAP aSyn pTDP43
+TARGETS_Q  <- TARGET                          # "6e10" 하나만 (config)
+PATHO_SETS <- Filter(function(s) s$target %in% TARGETS_Q, PATHO_SETS)   # A1~A3 (Aβ 세트)
 for (d in file.path(PATH_DIR, c("score", "discover", "plot"))) dir.create(d, showWarnings = FALSE, recursive = TRUE)
 
 

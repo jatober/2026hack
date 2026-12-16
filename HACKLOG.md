@@ -21,23 +21,23 @@
 - **6.MTG_6e10.R** 추가: MTG 하나로 6e10 만. 블록(ALL·Subclass별 pseudobulk log2CPM·COMP·COV)마다 폴드 안 |r| 상위 300 유전자 → dual ridge (LOO λ) → SD 보정 → STACK.
   toy (3×5-fold): STACK_ridge CCC 0.87, ALL 0.80, Microglia-PVM 0.57 — 심어 둔 미세아교 신호 복원 확인용.
 
+- **목표를 Aβ(6e10) 회귀 하나로 좁힘.** `config.R` 에 `TARGET <- "6e10"`; 3 은 6e10 만 (A/B/C/D, 순서형 polr 제거, 히트맵 = 기전 × 영역),
+  4 는 6e10 CCC 만 (λ 도 CV CCC), 5 는 Aβ 세트(A1~A3) + 6e10 탐색만, 6 은 config 의 TARGET 사용.
+
 ## MTG 6e10 (6.MTG_6e10.R, 도너 CV CCC)
 
 | 날짜 | 설정 | 1위 블록 CCC | ALL | STACK_ridge | 상위 세포타입 | 메모 |
 |---|---|---|---|---|---|---|
 | | | | | | | |
 
-## 기전 회귀 결과 (MTG 기준, std β, * FDR<0.05)
+## 6e10 기전 회귀 결과 (MTG 기준, std β, * FDR<0.05)
 
-| 날짜 | 타깃 | 상위 기전 (A) | 동시 회귀 ΔR² 상위 (C) | A9/STG/ITG 부호 일치 (D) | 메모 |
-|---|---|---|---|---|---|
-| | 6e10 | | | | |
-| | AT8 | | | | |
-| | GFAP | | | | |
-| | NeuN | | | | |
+| 날짜 | 상위 기전 (A) | 동시 회귀 ΔR² 상위 (C) | A9/STG/ITG 부호 일치 (D) | 메모 |
+|---|---|---|---|---|
+| | | | | |
 
-## 예측 결과 표 (4.Predict)
+## 6e10 예측 결과 표 (4.Predict)
 
-| 날짜 | tag | val ADNC QWK | test ADNC QWK | val CCC(6e10,AT8) | test CCC | 메모 |
-|---|---|---|---|---|---|---|
-| | | | | | | |
+| 날짜 | tag | val CCC | test CCC | 메모 |
+|---|---|---|---|---|
+| | | | | |

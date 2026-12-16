@@ -13,6 +13,7 @@ BASE_DIR <- Sys.getenv("SEAAD_ROOT", "/BiO2/Research/<프로젝트>/seaad")   # 
 N_CORES  <- 8          # saveRDS.pigz / readRDS.gz / ranger 스레드
 CHUNK    <- 50000      # h5ad 스트리밍 시 한 번에 읽는 세포 수 (16GB RAM 기준, 서버면 200000)
 SEED     <- 0
+TARGET   <- "6e10"     # 회귀 타깃: Aβ (percent 6e10 positive area). 이 저장소는 이 하나만 본다
 
 if (!exists("USE_TOY")) USE_TOY <- FALSE
 

@@ -1,8 +1,8 @@
-### 4. 예측력 확인 — 기전 점수만으로 val(STG)·test(ITG) 를 얼마나 맞히나
-# 목적: 3 에서 본 연관이 "예측"으로도 이어지는지 챌린지 지표로 확인.
-#       train(MTG·A9) 에서 ridge 회귀 (기전 점수 [+ 기전 유전자] [+ 공변량]) → STG·ITG 예측 → QWK / CCC.
-#       λ 는 train 도너 단위 GroupKFold CV 로 고른다 (val/test 정답은 점수 계산에만).
-# 출력: 4_Predict/metrics.tsv (실행마다 누적), 4_Predict/pred/<tag>/<region>.csv (제출 형식)
+### 4. 예측력 확인 — 기전 점수만으로 val(STG)·test(ITG) 의 Aβ(6e10) 를 얼마나 맞히나
+# 목적: 3 에서 본 Aβ 연관이 "예측"으로도 이어지는지 챌린지 지표(CCC, 원 단위 %)로 확인.
+#       train(MTG·A9) 에서 ridge 회귀 (기전 점수 [+ 기전 유전자] [+ 공변량]) → STG·ITG 6e10 예측 → CCC.
+#       λ 는 train 도너 단위 GroupKFold CV CCC 로 고른다 (val/test 정답은 점수 계산에만).
+# 출력: 4_Predict/metrics.tsv (실행마다 누적), 4_Predict/pred/<tag>/<region>.csv ('predicted 6e10')
 
 library(data.table)
 source("Script/config.R")
@@ -20,7 +20,7 @@ YLOG     <- TRUE
 LAMBDAS  <- 10^seq(-2, 3, length.out = 26)
 N_FOLD   <- 5
 COVARS   <- c("cov_age", "cov_male", "cov_apoe4", "cov_pmi")
-TAG      <- paste0("ridge__", paste(FEATS, collapse = "+"), "__tr-", paste(TRAIN, collapse = "+"),
+TAG      <- paste0(TARGET, "__ridge__", paste(FEATS, collapse = "+"), "__tr-", paste(TRAIN, collapse = "+"),
                    if (length(MECHS) < length(MECHANISMS)) paste0("__", length(MECHS), "mech") else "")
 
 
@@ -48,18 +48,17 @@ ridge_fit <- function(X, y, lambda) {
 }
 ridge_pred <- function(f, X) { Z <- sweep(sweep(X, 2, f$mu), 2, f$sd, "/"); Z[is.na(Z)] <- 0; as.numeric(Z %*% f$b + f$b0) }
 
-y_fwd <- function(y, t) if (t %in% names(QUANT) && YLOG) log1p(y) else y
-y_bwd <- function(p, t) if (t %in% names(QUANT) && YLOG) pmax(expm1(p), 0) else p
+y_fwd <- function(y) if (YLOG) log1p(y) else y
+y_bwd <- function(p) if (YLOG) pmax(expm1(p), 0) else pmax(p, 0)
 
 # 도너 단위 GroupKFold 로 λ 고르기 (같은 도너의 MTG·A9 는 같은 fold)
-cv_lambda <- function(X, y, donor, t) {
+cv_lambda <- function(X, y, donor) {
   ud <- unique(donor); set.seed(SEED)
   fold <- setNames(sample(rep(1:N_FOLD, length.out = length(ud))), ud)[donor]
   err <- sapply(LAMBDAS, function(l) {
     p <- rep(NA_real_, length(y))
     for (k in 1:N_FOLD) { tr <- fold != k; p[!tr] <- ridge_pred(ridge_fit(X[tr, , drop = FALSE], y[tr], l), X[!tr, , drop = FALSE]) }
-    sc <- score_target(t, y_bwd(y, t), y_bwd(p, t))
-    -(if (!is.null(sc$qwk)) sc$qwk else sc$ccc)
+    -ccc(y_bwd(y), y_bwd(p))
   })
   LAMBDAS[which.min(err)]
 }
@@ -76,30 +75,31 @@ ev <- lapply(setNames(EVAL, EVAL), load_x)
 message(TAG, ": train ", nrow(Xtr), " 행 × ", ncol(Xtr), " feature")
 
 rows <- list(); preds <- lapply(ev, function(e) data.frame("Donor ID" = rownames(e$don), check.names = FALSE))
-for (t in TARGETS) {
-  y <- dtr[[paste0("y_", t)]]
-  ok <- !is.na(y)
-  yt <- y_fwd(y[ok], t)
-  lam <- cv_lambda(Xtr[ok, , drop = FALSE], yt, donor_tr[ok], t)
-  f <- ridge_fit(Xtr[ok, , drop = FALSE], yt, lam)
-  for (r in EVAL) {
-    p <- y_bwd(ridge_pred(f, ev[[r]]$X), t)
-    truth <- ev[[r]]$don[[paste0("y_", t)]]
-    if (!is.null(truth)) rows[[length(rows) + 1]] <- c(score_target(t, truth, p), region = r, lambda = lam)
-    preds[[r]][[pred_col(t)]] <- if (t %in% names(ORDINAL)) decode_ordinal(p, t) else p
-  }
+y  <- dtr[[paste0("y_", TARGET)]]
+ok <- !is.na(y)
+yt <- y_fwd(y[ok])
+lam <- cv_lambda(Xtr[ok, , drop = FALSE], yt, donor_tr[ok])
+f <- ridge_fit(Xtr[ok, , drop = FALSE], yt, lam)
+message(sprintf("train 도너 %d, λ = %.3g", sum(ok), lam))
+for (r in EVAL) {
+  p <- y_bwd(ridge_pred(f, ev[[r]]$X))
+  truth <- ev[[r]]$don[[paste0("y_", TARGET)]]
+  if (!is.null(truth)) rows[[length(rows) + 1]] <- c(score_target(TARGET, truth, p), region = r, lambda = lam,
+                                                     spearman = suppressWarnings(cor(truth, p, method = "spearman", use = "complete.obs")))
+  preds[[r]][[pred_col(TARGET)]] <- p
 }
 
 #점수표
 M <- rbindlist(lapply(rows, as.data.table), fill = TRUE)
-print(M[, intersect(c("region", "target", "n", "qwk", "ccc", "lambda"), names(M)), with = FALSE])
-for (r in EVAL) {
-  lb <- leaderboard(rows[sapply(rows, function(x) x$region == r)])
-  message(sprintf("%s  ADNC QWK %.3f  |  6e10·AT8 CCC %.3f", r, lb$goal1_qwk_adnc, lb$goal2_ccc_6e10_at8))
-}
+print(M[, intersect(c("region", "target", "n", "ccc", "spearman", "r2", "lambda"), names(M)), with = FALSE])
+
+## 기전별 계수 (표준화 β, 전체 train 으로 맞춘 것)
+print(round(setNames(as.vector(f$b), colnames(Xtr))[order(-abs(f$b))], 3))
 M$tag <- TAG; M$date <- as.character(Sys.Date())
 mf <- file.path(PRED_DIR, "metrics.tsv")
-Fwrite(if (file.exists(mf)) rbindlist(list(Fread(mf, rownames = FALSE), M), fill = TRUE) else M, mf, rownames = FALSE)
+old <- if (file.exists(mf)) as.data.table(Fread(mf, rownames = FALSE)) else NULL
+if (!is.null(old)) old$date <- as.character(old$date)          # fread 가 날짜를 IDate 로 읽음 → 문자로 맞춤
+Fwrite(rbindlist(list(old, M), fill = TRUE), mf, rownames = FALSE)
 for (r in EVAL) Fwrite(preds[[r]], file.path(PRED_DIR, "pred", TAG, paste0(r, ".csv")), rownames = FALSE)
 
 

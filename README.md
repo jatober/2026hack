@@ -7,7 +7,13 @@
 **코드는 이 저장소, 실행은 서버.** 로컬(Mac)은 스크립트 편집만 하고 push → 서버에서 pull 해서 SLURM 으로 돌린다.
 **모든 스크립트는 R** (섹션 단위 인터랙티브). 패키지: hdf5r, Matrix, data.table, ggplot2, MASS (+ 있으면 fastSave) — `environment.yml`.
 
-## 과제
+## 이 저장소의 목표: **Aβ(6e10) 회귀 하나**
+
+챌린지 타깃 중 회백질 6e10 % 양성 면적(Aβ 플라크)만 본다. 타깃은 `Script/config.R` 의 `TARGET <- "6e10"` 한 곳.
+3(회귀)·4(예측)·5(유전자 세트)·6(MTG ridge) 모두 이 하나만 회귀·예측·평가한다 (지표: CCC, 원 단위 %).
+1(준비)은 타깃과 무관하게 모든 정답 컬럼을 도너 표에 남긴다.
+
+## 챌린지 과제 (참고)
 
 | | 예측 대상 (도너 단위) | 주 지표 | 동점 처리 |
 |---|---|---|---|
@@ -28,11 +34,11 @@
 - train 84 도너 × 2 영역. val/test 도너 ID 가 train 과 겹치는지는 `Script/1.Prep.R` 마지막 표로 확인 — **겹치면 누수**.
 - `X` = log CP10k, `layers/UMIs` = raw count, 36,601 유전자. 세포타입 `Class`(3) / `Subclass`(24) / `supertype`(139).
 
-## 파이프라인 — 기전별 발현 → 병리 회귀
+## 파이프라인 — 기전별 발현 → Aβ(6e10) 회귀
 
 모든 스크립트는 **R, 섹션 단위 인터랙티브 실행**(RStudio). `2026hack.Rproj` 를 열고 각 스크립트 맨 위 `## ---- 설정 ----` 만 바꿔 가며 돌린다.
 AD 기전을 10개로 나눠(논문 정리는 Obsidian `PROJECTS/HACK_2026/Mechanism/`) 기전마다 **세포타입 × 유전자 세트**를 정하고,
-그 발현이 6e10·AT8·NeuN·GFAP·병기와 어떻게 연결되는지 회귀로 본다. 마지막에 기전 점수만으로 val/test 를 예측해 본다.
+그 발현이 6e10 와 어떻게 연결되는지 회귀로 본다 (가설 타깃 열에 6e10 이 없는 기전은 음성 대조 역할). 마지막에 기전 점수만으로 val/test 6e10 을 예측해 본다.
 
 | id | 기전 | 세포타입 | 가설상 타깃 |
 |---|---|---|---|
@@ -61,8 +67,9 @@ AD 기전을 10개로 나눠(논문 정리는 Obsidian `PROJECTS/HACK_2026/Mecha
 │   │   └── fread.i.o.R         Fread/Fwrite, save_rds/read_rds
 │   ├── 1.Prep.R                obs → 도너 표(공변량 cov_* + 타깃 y_*) + 도너 × Subclass pseudobulk (스트리밍 1회)
 │   ├── 2.Mechanism_score.R     기전 세포타입 pseudobulk log2CPM → train 기준 z → 부호 평균 = 기전 점수
-│   ├── 3.Regression.R          A 기전별 / B 유전자별 / C 기전 동시 회귀 (공변량 보정) + D 영역 간 재현
-│   ├── 4.Predict.R             기전 점수 ridge → val(STG)·test(ITG) QWK·CCC
+│   ├── 3.Regression.R          6e10 ~ A 기전별 / B 유전자별 / C 기전 동시 (공변량 보정) + D 영역 간 재현
+│   ├── 4.Predict.R             기전 점수 ridge → val(STG)·test(ITG) 6e10 CCC
+│   ├── 5.Pathology_score.R     Aβ 문헌 세트(A1~A3) 점수 + Subclass × 유전자 탐색 → 6e10 Spearman
 │   ├── 6.MTG_6e10.R            MTG 만으로 6e10: 블록(전체·Subclass별 pseudobulk·구성비·공변량) ridge + stacking, 도너 CV CCC
 │   └── 99.Toy_data.R           기전 유전자 이름이 들어간 가짜 h5ad (신호를 심어 둔 기전만 β≠0)
 ├── slurm/run.sh
@@ -100,7 +107,7 @@ toy 로 한 바퀴 (RStudio, 1분):
 ```r
 USE_TOY <- TRUE
 source("Script/99.Toy_data.R"); source("Script/1.Prep.R"); source("Script/2.Mechanism_score.R")
-source("Script/3.Regression.R")   # C_joint: 6e10←M02, AT8←M06, GFAP←M03 이 가장 크면 정상
+source("Script/3.Regression.R")   # C_joint: 6e10←M02 가 가장 크면 정상
 source("Script/4.Predict.R")
 rm(USE_TOY)
 ```
@@ -112,6 +119,6 @@ rm(USE_TOY)
 
 - 같은 도너가 MTG·A9 두 번 나오므로 회귀는 영역별, 예측 CV 는 **도너 단위 GroupKFold** (`4.Predict.R`).
 - 기전 점수의 z(평균·SD)·유전자 거르기는 train 영역에서만 — val/test 정보 누수 금지.
-- 정량 타깃(6e10·AT8)은 영역마다 다르고 오른쪽 꼬리가 길다 → 기본 `YLOG <- TRUE`.
+- 6e10 은 영역마다 다르고 오른쪽 꼬리가 길다 → 기본 `YLOG <- TRUE`.
 - `zsh` 에서 `cp`/`rm` 이 `-i` alias 면 비대화형 실행이 멈춤 → `command rm`.
 - 데이터 사용: Allen Institute Terms of Use, 인용 정책 (`docs/challenge_wiki.md` Challenge Rules 절).

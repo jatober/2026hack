@@ -1,13 +1,20 @@
-# h5ad 를 메모리에 다 올리지 않고 읽기/쓰기 (30GB+ 파일, 16GB RAM). hdf5r 로 anndata 인코딩을 직접 다룬다.
+library(hdf5r)
+library(Matrix)
+
+# --- h5ad 스트리밍 읽기/쓰기 (30GB+ 파일을 통째로 메모리에 올리지 않기) ---
+# anndata 인코딩(dataframe / categorical / nullable / csr_matrix)을 hdf5r 로 직접 읽는다.
 #
-#   obs   <- read_obs(path)                      # data.frame (세포 수 × 수십 컬럼)
-#   genes <- read_var_names(path)
-#   for_rows(path, "layers/UMIs", chunk, function(i0, i1, Mt) { ... })
-#       Mt: Matrix::dgCMatrix 유전자 × 세포(i0+1 .. i1). CSR 을 그대로 전치해 읽으므로 복사 없음.
-#       i0, i1 은 0-기반 반열린 구간 [i0, i1) (Python 판과 같은 뜻)
-#   write_h5ad(path, X, obs, var_names, layers = list(UMIs = U))   # 99_toy_data.R 용 (X: 세포 × 유전자 dgCMatrix)
+#   obs   <- read_obs(h5ad)                         # data.frame (세포 × obs 컬럼)
+#   obs   <- read_obs(h5ad, columns = c("Donor ID", "Subclass"))   # 필요한 컬럼만 (빠름)
+#   genes <- read_var_names(h5ad)
+#   for_rows(h5ad, "layers/UMIs", chunk = 50000, fun = function(i0, i1, Mt) { ... })
+#       Mt : dgCMatrix 유전자 × 세포 (i0+1 .. i1). CSR 을 그대로 전치해 읽으므로 복사 없음
+#   cat(describe(h5ad), sep = "\n")                 # 파일 구조 요약
+#   write_h5ad(path, X, obs, var_names, layers = list(UMIs = U))   # toy 데이터용 (X: 세포 × 유전자)
 #
-# 큰 배열 조각은 ds[a:b] 로 읽는다: hdf5r 가 a:b 를 펼치지 않고 hyperslab 으로 바꿔 읽는다.
+# 큰 배열 조각은 ds[a:b] 로 읽는다: hdf5r 가 a:b 를 펼치지 않고 hyperslab 으로 읽는다.
+
+`%||%` <- function(a, b) if (is.null(a)) b else a
 
 h5_attr <- function(obj, name, default = NULL) {
   if (name %in% h5attr_names(obj)) h5attr(obj, name) else default
@@ -97,7 +104,7 @@ describe <- function(path) {
 }
 
 # 행(세포) 블록 스트리밍. rows = c(start, stop) (0-기반, stop 미포함) 로 일부만.
-for_rows <- function(path, key = UMI_LAYER, chunk = CHUNK, rows = NULL, fun) {
+for_rows <- function(path, key = "layers/UMIs", chunk = 50000, rows = NULL, fun) {
   f <- H5File$new(path, mode = "r")
   on.exit(f$close_all())
   g <- f[[key]]

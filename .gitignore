@@ -6,3 +6,5 @@ work_*/
 .DS_Store
 *.h5ad
 logs/*.log
+.Rproj.user/
+Rplots.pdf

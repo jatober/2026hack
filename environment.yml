@@ -1,11 +1,16 @@
 # conda env create -f environment.yml && conda activate seaad
+# fastSave(saveRDS.pigz)는 conda 에 없음 → 서버에 이미 설치된 것을 쓰거나 R 에서 remotes::install_github("barkasn/fastSave").
+# 없으면 Script/Function/fread.i.o.R 가 base saveRDS/readRDS 로 대신한다.
 name: seaad
 channels: [conda-forge]
 dependencies:
   - r-base=4.4
-  - r-hdf5r          # h5ad 스트리밍 읽기/쓰기 (hack/h5.R)
+  - r-hdf5r          # h5ad 스트리밍 읽기/쓰기 (Script/Function/h5ad_stream.R)
   - r-matrix         # 희소 행렬
-  - r-ranger         # 04 의 --model rf
-  - r-jsonlite       # 03 의 manifest.json
-  - aria2            # 00_download.R 병렬 다운로드 (없으면 curl 로 대체)
+  - r-data.table     # Fread / Fwrite
+  - r-ranger         # 4.Train 의 rf
+  - r-ggplot2        # 4.Train 의 그림
+  - r-remotes
+  - pigz             # fastSave
+  - aria2            # 0.Download 병렬 다운로드 (없으면 curl 로 대체)
   - curl

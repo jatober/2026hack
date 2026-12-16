@@ -9,10 +9,10 @@ set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")/..}"
 # ---- 서버 환경에 맞게 한 번만 고치기 ----------------------------------------------
 # source /BiO/Live/daystar/miniforge3/etc/profile.d/conda.sh && conda activate seaad
-# export SEAAD_DATA=/BiO2/Store/Dream-challenge/data   # 기본값 (스크립트 설정 블록)
+# export SEAAD_DATA=/BiO2/Store/Dream-challenge   # 기본값 (스크립트 설정 블록)
 # export SEAAD_OUT=$PWD/out                       # 기본값 (스크립트 설정 블록)
 # ------------------------------------------------------------------------------------
 export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8} MKL_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}
-echo "[$(date)] $(hostname) SEAAD_DATA=${SEAAD_DATA:-/BiO2/Store/Dream-challenge/data} :: $*"
+echo "[$(date)] $(hostname) SEAAD_DATA=${SEAAD_DATA:-/BiO2/Store/Dream-challenge} :: $*"
 "$@"
 echo "[$(date)] done"

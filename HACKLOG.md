@@ -35,6 +35,9 @@
 - **서버 데이터 경로 기준으로 간결화** (`/BiO2/Store/Dream-challenge/`): config 가 파일 이름으로 h5ad·정답 csv 를 찾음, 산출물 `out/<region>/`.
   Function 5개 → `utils.R`·`h5ad.R` 2개, 5.Pathology_score 삭제, 6.MTG_6e10 → 5.MTG_6e10 (STACK 하나만). 2,010 → 911 줄.
   toy: 4.Predict val/test CCC 0.99/0.92, 5 에서 ALL 0.69·Microglia-PVM 0.36 — 연결 확인용.
+- **6.Mech_Regression.R** 추가: 기전마다 그 기전 유전자 발현(mech_gene.tsv)만으로 6e10 (공변량 없음).
+  A 유전자별 β·정리된 부호 일치, B 기전별 ridge (도너 묶음 반복 CV, λ·SD 보정은 안쪽 CV) + ALL, C 계수.
+  toy (99→1→2→6, 5초): M02 CV CCC 0.81 (1위), ALL 0.78, 나머지 ≤ 0.17 — 심어 둔 M02 복원 확인용.
 
 ## MTG 6e10 (5.MTG_6e10.R, 도너 CV CCC)
 

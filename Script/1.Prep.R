@@ -11,11 +11,10 @@ library(data.table)
 library(Matrix)
 library(hdf5r)
 source("Script/Function/utils.R")     # 작업 디렉토리 = 2026hack/ (getwd() 확인)
-source("Script/Function/h5ad_stream.R")   # read_obs, obs_columns, read_var_names, for_rows
 
 ## ---- 설정 ----------------------------------------------------
-DATA_DIR <- Sys.getenv("SEAAD_DATA", "/BiO2/Store/Dream-challenge/data")
-OUT_DIR <- "/BiO2/Research/Dream-challenge/daystar/Result"       # 산출물 폴더 (2026hack/out)
+DATA_DIR <- Sys.getenv("SEAAD_DATA", "/BiO2/Store/Dream-challenge")
+OUT_DIR <- Sys.getenv("SEAAD_OUT", "out")        # 산출물 폴더 (2026hack/out)
 H5AD  <- c(mtg = "SEAAD_MTG_RNAseq_DREAM.2025-07-15.h5ad",    # train
            a9  = "SEAAD_A9_RNAseq_DREAM.2025-07-15.h5ad",     # train
            stg = "SEAAD_STG_RNAseq_DREAM.2025-09-24.h5ad",    # val
@@ -43,8 +42,6 @@ OBS_COLS <- c(DONOR, "Subclass", "Age at Death", "Sex", "APOE Genotype", "PMI", 
 ## 함수
 ################################################################################
 
-<<<<<<< HEAD
-=======
 # --- h5ad 읽기 (hdf5r, 30GB+ 를 통째로 올리지 않음) ---
 h5_attr <- function(o, n, d = NULL) if (n %in% h5attr_names(o)) h5attr(o, n) else d
 
@@ -157,7 +154,6 @@ load_pb <- function(sub_path, all_path, cell_obs) {
   pb
 }
 
->>>>>>> origin/claude
 make_donor_table <- function(obs, truth_csv) {
   first <- obs[!duplicated(obs[[DONOR]]), ]
   don <- data.frame(row.names = as.character(first[[DONOR]]),

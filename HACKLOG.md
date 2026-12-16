@@ -24,6 +24,14 @@
 - **목표를 Aβ(6e10) 회귀 하나로 좁힘.** `config.R` 에 `TARGET <- "6e10"`; 3 은 6e10 만 (A/B/C/D, 순서형 polr 제거, 히트맵 = 기전 × 영역),
   4 는 6e10 CCC 만 (λ 도 CV CCC), 5 는 Aβ 세트(A1~A3) + 6e10 탐색만, 6 은 config 의 TARGET 사용.
 
+- **2026-12-16 기전 유전자 세트 개정 (10 → 14개).** 근거 논문 17편 정리 (Obsidian `HK_07b_Mechanism_Papers`) 반영.
+  - M07: Oligodendrocyte·OPC (+) 뺌, Sncg·L5 IT (−) 추가
+  - M06 을 인지 연관 (NPTX2 …) 과 M14 핵심 시냅스로 나눔
+  - M10 에서 OXPHOS 를 M12 로, M02 에서 ACSL1 을 M11 LDAM 으로 분리
+  - 신설: M13 OPC 재수초화
+  - 세트별 추가·제거는 `mechanism_genes.R` 주석 참고
+  - toy (99→1→2→3→4): 기전 14개 모두 계산됨. C_joint 6e10←M02 β 1.03 (ΔR² 0.19, 1위), val/test CCC 0.82/0.95 — 연결 확인용
+
 ## MTG 6e10 (6.MTG_6e10.R, 도너 CV CCC)
 
 | 날짜 | 설정 | 1위 블록 CCC | ALL | STACK_ridge | 상위 세포타입 | 메모 |

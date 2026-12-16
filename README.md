@@ -37,21 +37,25 @@
 ## 파이프라인 — 기전별 발현 → Aβ(6e10) 회귀
 
 모든 스크립트는 **R, 섹션 단위 인터랙티브 실행**(RStudio). `2026hack.Rproj` 를 열고 각 스크립트 맨 위 `## ---- 설정 ----` 만 바꿔 가며 돌린다.
-AD 기전을 10개로 나눠(논문 정리는 Obsidian `PROJECTS/HACK_2026/Mechanism/`) 기전마다 **세포타입 × 유전자 세트**를 정하고,
+AD 기전을 14개로 나눠(논문 정리는 Obsidian `PROJECTS/HACK_2026/Mechanism/`, 근거 논문 17편 종합은 `HK_07b_Mechanism_Papers`) 기전마다 **세포타입 × 유전자 세트**를 정하고,
 그 발현이 6e10 와 어떻게 연결되는지 회귀로 본다 (가설 타깃 열에 6e10 이 없는 기전은 음성 대조 역할). 마지막에 기전 점수만으로 val/test 6e10 을 예측해 본다.
 
 | id | 기전 | 세포타입 | 가설상 타깃 |
 |---|---|---|---|
-| M01_Abeta | Aβ 생성·처리 (APP, BACE1, PSEN1 …) | 흥분성 뉴런 | 6e10, Thal, CERAD |
-| M02_Microglia | 미세아교 반응 DAM·지질·GWAS (TREM2, APOE, SPP1 … / P2RY12↓) | Microglia-PVM | 6e10, CERAD |
-| M03_Astrocyte | 성상세포 반응 (GFAP, CHI3L1, SERPINA3 … / SLC1A2↓) | Astrocyte | GFAP |
-| M04_Complement | 보체·염증 (C1Q*, C3, C4B, HLA-DRA …) | 미세아교 + 성상 | 6e10, AT8, NeuN |
+| M01_Abeta | Aβ 생성·처리 (APP, BACE1, PSEN1, APH1B … / ADAM10, ADAM17, SORL1↓) | 흥분성 뉴런 | 6e10, Thal, CERAD |
+| M02_Microglia | 미세아교 반응 DAM·GWAS (TREM2, APOE, CD68, MS4A4A, SPI1 … / P2RY12↓) | Microglia-PVM | 6e10, CERAD |
+| M03_Astrocyte | 성상세포 반응 (GFAP, CHI3L1, SERPINA3, HSPB1 … / SLC1A2, KCNJ10, APOE↓) | Astrocyte | GFAP |
+| M04_Complement | 보체·염증 (C1Q*, C3, ITGAM, HLA-DRA …) | 미세아교 + 성상 | 6e10, AT8, NeuN |
 | M05_Tau | Tau 인산화 kinase / PP2A↓ | 흥분성 뉴런 | AT8, Braak |
-| M06_Synapse | 시냅스·뉴런 기능 소실 (SNAP25, NRGN, NPTX2, SST … ↓) | 뉴런 전체 | AT8, NeuN, Braak |
-| M07_Vulnerable | 취약 뉴런 소실 — **구성비** CLR (Sst, L2/3 IT ↓ / 교세포 ↑) | — | NeuN, AT8, ADNC |
-| M08_Myelin | 수초 ↓ · DOL(SERPINA3, C4B) ↑ | Oligodendrocyte | 6e10, AT8 |
+| M06_Synapse | 인지 연관 시냅스 (NPTX2, VGF, BDNF, RPH3A … ↓) | 뉴런 전체 | AT8, NeuN, Braak |
+| M07_Vulnerable | 취약 뉴런 소실 — **구성비** CLR (Sst, Sncg, L2/3 IT, L5 IT ↓ / 미세아교·성상 ↑) | — | NeuN, AT8, ADNC |
+| M08_Myelin | 수초 ↓ · DOL(SERPINA3, C4B, KLK6) ↑ | Oligodendrocyte | 6e10, AT8 |
 | M09_Vascular | 혈관·BBB (CLDN5, ABCB1 ↓ / FLT1 ↑) | Endothelial, VLMC | 6e10, Thal |
-| M10_Stress | 단백질 항상성 ↑ · OXPHOS ↓ | 흥분성 뉴런 | AT8, Braak |
+| M10_Stress | 단백질 항상성 스트레스 ↑ (HSP, ATF4, SQSTM1 …) | 흥분성 뉴런 | AT8, Braak |
+| M11_LDAM | 지질 방울 미세아교 (ACSL1, PLIN2 …) | Microglia-PVM | 6e10, AT8 |
+| M12_OXPHOS | 뉴런 OXPHOS ↓ (부호는 β 로 판단) | 뉴런 전체 | AT8, Braak |
+| M13_OPC | OPC 재수초화 (OLIG1/2, SOX10 …) | OPC | 6e10, Thal |
+| M14_SynapseCore | 핵심 시냅스 (SNAP25, SYT1 …, 논문마다 방향이 달라 부호는 β 로 판단) | 뉴런 전체 | AT8, NeuN, Braak |
 
 유전자 목록의 정본: `Script/Function/mechanism_genes.R` (노트와 같은 id).
 
@@ -60,7 +64,7 @@ AD 기전을 10개로 나눠(논문 정리는 Obsidian `PROJECTS/HACK_2026/Mecha
 ├── Script/
 │   ├── config.R                경로 / 영역 / 파라미터 단일 소스
 │   ├── Function/
-│   │   ├── mechanism_genes.R   기전 10개: 세포타입, up/down 유전자, 가설 타깃, 근거 논문
+│   │   ├── mechanism_genes.R   기전 14개: 세포타입, up/down 유전자, 가설 타깃, 근거 논문
 │   │   ├── h5ad_stream.R       hdf5r 스트리밍 (for_rows), toy 용 h5ad 쓰기
 │   │   ├── labels.R            순서형 등급 / 정량 컬럼 / 제출 컬럼
 │   │   ├── metrics.R           QWK·CCC (공식 지표)

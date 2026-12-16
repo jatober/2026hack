@@ -14,7 +14,7 @@ source("Script/Function/mechanism_genes.R")
 ## ---- 설정 ----------------------------------------------------
 TRAIN    <- regions_of("train")          # c("mtg") 만 쓰면 측두엽끼리
 EVAL     <- c(regions_of("val"), regions_of("test"))
-FEATS    <- c("score")                   # "score" (기전 10개) / "gene" (기전 유전자 전부) / "cov" (나이·성별·APOE4·PMI)
+FEATS    <- c("score")                   # "score" (기전 14개) / "gene" (기전 유전자 전부) / "cov" (나이·성별·APOE4·PMI)
 MECHS    <- names(MECHANISMS)            # 일부 기전만: c("M02_Microglia", "M07_Vulnerable")
 YLOG     <- TRUE
 LAMBDAS  <- 10^seq(-2, 3, length.out = 26)

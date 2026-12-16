@@ -1,4 +1,4 @@
-### 5. MTG 하나로 6e10 — 블록(전체·Subclass별 pseudobulk / 구성비 / 공변량)별 ridge + stacking, 도너 CV CCC
+### 5. MTG 하나로 6e10 — 유전자 발현만: 블록(전체·Subclass별 pseudobulk log2CPM)별 ridge + stacking, 도너 CV CCC
 # 블록마다: 폴드 안 |r| 상위 TOP_K 유전자 → dual ridge (λ = closed-form LOO) → 예측 SD 보정 → OOF CCC
 # STACK: 바깥 폴드마다 안쪽 CV 의 블록 OOF 로 ridge 가중치 학습 (누수 없음)
 # 입력: out/mtg/{donors.tsv, pb.rds}   출력: out/5_MTG_6e10/{cv.tsv, summary.tsv, oof.tsv, genes_<block>.tsv, ccc_by_block.png}
@@ -11,7 +11,6 @@ source("Script/Function/utils.R")
 ## ---- 설정 ----------------------------------------------------
 OUT_DIR <- Sys.getenv("SEAAD_OUT", "out")        # 산출물 폴더 (2026hack/out)
 TARGET     <- "6e10"
-COVARS     <- c("cov_age", "cov_male", "cov_apoe4", "cov_pmi")
 SEED       <- 0
 REGION     <- "mtg"
 MIN_CELLS  <- 20       # 도너 × 세포타입 세포 수 < 이 값이면 결측 (→ train 평균)
@@ -79,8 +78,6 @@ logcpm_block <- function(cells) {
 ncell <- as.matrix(as.data.frame.matrix(xtabs(n_cells ~ donor + celltype, pb$groups)))[donors, ]
 BLOCKS <- list(ALL = logcpm_block("ALL"))
 for (ct in colnames(ncell)[colMeans(ncell >= MIN_CELLS) >= MIN_DONOR]) BLOCKS[[ct]] <- logcpm_block(ct)
-BLOCKS$COMP <- pb_clr(pb)[donors, ]
-BLOCKS$COV  <- as.matrix(don[donors, COVARS])
 rm(pb); gc()
 message("블록: ", paste(sprintf("%s(%d)", names(BLOCKS), sapply(BLOCKS, ncol)), collapse = " "))
 

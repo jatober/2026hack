@@ -63,13 +63,12 @@ AD 기전을 14개로 나눠(논문 정리는 Obsidian `PROJECTS/HACK_2026/Mecha
 2026hack/Script/
 ├── Function/
 │   ├── utils.R           out_file, Fread/Fwrite, save_rds/read_rds, ccc, z, pseudobulk → log2CPM / 구성비 CLR
-│   ├── h5ad.R            hdf5r 로 obs·var 읽기 + layers/UMIs 스트리밍 (for_rows)
 │   └── mechanism_genes.R 기전 14개: 세포타입, up/down 유전자, 가설 타깃, 근거 논문
-├── 1.Prep.R              h5ad → out/<region>/donors.tsv (공변량 cov_* + y_*) + pb.rds (도너 × Subclass UMI 합)
+├── 1.Prep.R              h5ad 스트리밍 (읽기 함수 포함) → out/<region>/donors.tsv (공변량 cov_* + y_*) + pb.rds (도너 × Subclass UMI 합)
 ├── 2.Mechanism.R         기전 세포타입 log2CPM → train z → 부호 평균 = out/<region>/mech_score.tsv, mech_gene.tsv
 ├── 3.Regression.R        6e10 ~ A 기전별 / B 유전자별 / C 동시 + D 영역 간 재현 → out/3_Regression/
-├── 4.Predict.R           기전 점수 ridge → val(STG)·test(ITG) 6e10 CCC → out/4_Predict/metrics.tsv
-├── 5.MTG_6e10.R          MTG 만: 블록(전체·Subclass별·구성비·공변량) ridge + stacking, 도너 CV CCC → out/5_MTG_6e10/
+├── 4.Predict.R           기전 점수 ridge (발현만, 공변량·구성비 X) → val(STG)·test(ITG) 6e10 CCC → out/4_Predict/metrics.tsv
+├── 5.MTG_6e10.R          MTG 만, 발현만: 블록(전체·Subclass별 pseudobulk) ridge + stacking, 도너 CV CCC → out/5_MTG_6e10/
 └── 99.Toy_data.R         로컬 연습용 가짜 h5ad (work_toy/)
 ```
 

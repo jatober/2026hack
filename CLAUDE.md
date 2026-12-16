@@ -11,6 +11,7 @@ SEA-AD DREAM 챌린지(snRNA-seq → AD 병리 예측) 해커톤 코드. 과제�
   사용자의 다른 저장소(`~/Documents/Github/Lung_singlecell`, `CRC_organotropism`, `bioinfoRutils`) 스타일을 따른다:
   `library()` → `source("Script/Function/utils.R")` → `## ---- 설정 ----` 대문자 상수 (경로 포함) → 함수 → `##Run` → `###Rstudio` 확인 섹션.
   sbatch 용으로 1 만 첫 인자(영역 목록)를 받는다.
+- **예측(4·5)은 유전자 발현 행렬에서 나온 feature 만** — 공변량(나이·성별·APOE·PMI)·세포 구성비는 안 쓴다 (사용자 요청). 3 회귀의 공변량 보정은 분석용이라 유지.
 - **목표는 Aβ(6e10) 회귀 하나** (각 스크립트의 `TARGET`). 다른 병리(AT8·NeuN·GFAP·병기)는 회귀·예측하지 않는다.
 - 분석 축은 **기전별 발현 → 6e10 회귀**. 기전·유전자 세트는 `Script/Function/mechanism_genes.R` 한 곳, Obsidian `PROJECTS/HACK_2026/Mechanism/` 노트와 id 를 맞춘다.
 - **push 는 `claude` 브랜치로** (main 직접 push 금지).
@@ -22,7 +23,7 @@ SEA-AD DREAM 챌린지(snRNA-seq → AD 병리 예측) 해커톤 코드. 과제�
 
 ## 지켜야 할 것
 
-- h5ad 는 30GB+ → 절대 통째로 메모리에 올리지 않는다. `Script/Function/h5ad.R` 의 `for_rows` 로 스트리밍.
+- h5ad 는 30GB+ → 절대 통째로 메모리에 올리지 않는다. `1.Prep.R` 의 `for_rows` 로 스트리밍.
 - val(STG)/test(ITG) 정답은 **평가에만** 쓴다. feature 변환·모델 선택은 train(MTG, A9) CV 기준.
 - CV 는 도너 단위 GroupKFold. 회귀는 영역별로 (MTG·A9 같은 도너 중복).
 - 결과를 얻으면 `HACKLOG.md` 에 날짜·명령·숫자를 적는다.

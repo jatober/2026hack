@@ -1,4 +1,5 @@
 ### 4. 예측 — 기전 점수 ridge 로 val(STG)·test(ITG) 6e10 CCC
+# 입력은 유전자 발현에서 만든 기전 점수 / 기전 유전자뿐 (공변량·세포 구성비 안 씀).
 # train(MTG·A9) 에서 ridge (λ 는 도너 단위 GroupKFold CV CCC) → STG·ITG 예측 → 공식 CCC (원 단위 %).
 # 출력: out/4_Predict/metrics.tsv (실행마다 누적), out/4_Predict/<tag>_<region>.csv ('predicted 6e10')
 
@@ -9,11 +10,10 @@ source("Script/Function/mechanism_genes.R")
 ## ---- 설정 ----------------------------------------------------
 OUT_DIR <- Sys.getenv("SEAAD_OUT", "out")        # 산출물 폴더 (2026hack/out)
 TARGET  <- "6e10"
-COVARS  <- c("cov_age", "cov_male", "cov_apoe4", "cov_pmi")
 EVAL    <- c("stg", "itg")     # val, test
 SEED    <- 0
-FEATS   <- c("score")          # "score" (기전 점수) / "gene" (기전 유전자 z) / "cov" (공변량) 조합
-MECHS   <- names(MECHANISMS)
+FEATS   <- c("score")          # "score" (기전 점수) / "gene" (기전 유전자 z) — 둘 다 유전자 발현에서만 나옴
+MECHS   <- names(Filter(function(m) is.null(m$comp), MECHANISMS))   # 구성비 기전(M07) 제외 → 발현만
 TR      <- c("mtg", "a9")      # "mtg" 만 쓰면 측두엽끼리
 LAMBDAS <- 10^seq(-2, 3, length.out = 26)
 N_FOLD  <- 5
@@ -28,7 +28,6 @@ load_x <- function(r) {
   parts <- list()
   if ("score" %in% FEATS) parts$score <- Fread(out_file(r, "mech_score.tsv"))[, MECHS, drop = FALSE]
   if ("gene" %in% FEATS) { g <- Fread(out_file(r, "mech_gene.tsv")); parts$gene <- g[, sub("\\|.*", "", names(g)) %in% MECHS, drop = FALSE] }
-  if ("cov" %in% FEATS) parts$cov <- don[, COVARS]
   ids <- Reduce(intersect, lapply(parts, rownames), rownames(don))
   list(X = as.matrix(do.call(cbind, unname(lapply(parts, function(p) p[ids, , drop = FALSE])))),
        y = don[ids, paste0("y_", TARGET)], donor = ids)
@@ -76,4 +75,4 @@ Fwrite(rbindlist(list(if (file.exists(mf)) fread(mf, colClasses = list(character
 
 ###Rstudio
 # fread(out_file("4_Predict", "metrics.tsv"))
-# FEATS <- c("score", "cov"); 다시 ##Run   /   TR <- "mtg"; 다시 ##Run
+# FEATS <- c("score", "gene"); 다시 ##Run   /   TR <- "mtg"; 다시 ##Run

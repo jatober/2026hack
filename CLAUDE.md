@@ -15,8 +15,8 @@ SEA-AD DREAM 챌린지(snRNA-seq → AD 병리 예측) 해커톤 코드. 과제�
 - **목표는 Aβ(6e10) 회귀 하나** (각 스크립트의 `TARGET`). 다른 병리(AT8·NeuN·GFAP·병기)는 회귀·예측하지 않는다.
 - 분석 축은 **기전별 발현 → 6e10 회귀**. 기전·유전자 세트는 `Script/Function/mechanism_genes.R` 한 곳, Obsidian `PROJECTS/HACK_2026/Mechanism/` 노트와 id 를 맞춘다.
 - **push 는 `claude` 브랜치로** (main 직접 push 금지).
-- **config.R 을 만들지 않는다** (사용자 요청). 경로·설정은 각 스크립트 맨 위 설정 블록에 직접. 서버 데이터는 `1.Prep.R` 의 `DATA_DIR` (`/BiO2/Store/Dream-challenge`), 산출물은 각 스크립트의 `OUT_DIR` (`out/`).
-- 코드를 고친 뒤에는 로컬에서 toy 데이터(`Sys.setenv(SEAAD_DATA = "work_toy/raw", SEAAD_OUT = "work_toy/out")` 후 99 → 1 → 5 `source()`, README 의 toy 블록)로 확인하고 push 한다.
+- **config.R 을 만들지 않는다** (사용자 요청). 경로·설정은 각 스크립트 맨 위 설정 블록에 직접. 서버 데이터는 `1.Prep.R` 의 `DATA_DIR` (`/BiO2/Store/Dream-challenge`), 미리 만든 MTG pseudobulk 는 `PB_DIR`/`PB_SUB`/`PB_ALL` (`/BiO2/Research/Dream-challenge/hklee/01_MTG/`), 산출물은 각 스크립트의 `OUT_DIR` (`out/`).
+- 코드를 고친 뒤에는 로컬에서 toy 데이터(`Sys.setenv(SEAAD_DATA = "work_toy/raw", SEAAD_OUT = "work_toy/out", SEAAD_PB = "work_toy/pb")` 후 99 → 1 → 5 `source()`, README 의 toy 블록)로 확인하고 push 한다.
   로컬 R 패키지: hdf5r, Matrix, data.table, ggplot2, MASS (로컬 R 4.3 은 `R_LIBS_USER=~/Library/R/4.3/library` 에 Matrix 1.6-5 바이너리, fastSave 없음 → base saveRDS).
 - 공용 함수는 `Script/Function/` (`utils.R` 의 `out_file()` 이 산출물 경로).
   표는 `Fread`/`Fwrite` tsv (V1 = rownames), 객체는 `save_rds`/`read_rds` (fastSave pigz).

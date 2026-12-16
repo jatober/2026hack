@@ -64,7 +64,7 @@ AD 기전을 14개로 나눠(논문 정리는 Obsidian `PROJECTS/HACK_2026/Mecha
 ├── Function/
 │   ├── utils.R           out_file, Fread/Fwrite, save_rds/read_rds, ccc, z, pseudobulk → log2CPM / 구성비 CLR
 │   └── mechanism_genes.R 기전 14개: 세포타입, up/down 유전자, 가설 타깃, 근거 논문
-├── 1.Prep.R              h5ad 스트리밍 (읽기 함수 포함) → out/<region>/donors.tsv (공변량 cov_* + y_*) + pb.rds (도너 × Subclass UMI 합)
+├── 1.Prep.R              obs → out/<region>/donors.tsv (공변량 cov_* + y_*) + pb.rds (도너 × Subclass UMI 합; 미리 만든 pseudobulk h5ad 가 있으면 읽고, 없으면 h5ad 스트리밍)
 ├── 2.Mechanism.R         기전 세포타입 log2CPM → train z → 부호 평균 = out/<region>/mech_score.tsv, mech_gene.tsv
 ├── 3.Regression.R        6e10 ~ A 기전별 / B 유전자별 / C 동시 + D 영역 간 재현 → out/3_Regression/
 ├── 4.Predict.R           기전 점수 ridge (발현만, 공변량·구성비 X) → val(STG)·test(ITG) 6e10 CCC → out/4_Predict/metrics.tsv
@@ -73,6 +73,9 @@ AD 기전을 14개로 나눠(논문 정리는 Obsidian `PROJECTS/HACK_2026/Mecha
 ```
 
 config 파일 없음 — 경로·설정은 **각 스크립트 맨 위 `## ---- 설정 ----`** 에 직접 쓴다.
+미리 만든 pseudobulk (MTG, hklee): `PB_DIR <- "/BiO2/Research/Dream-challenge/hklee"` 아래
+`01_MTG/02_pseudobulk_donor_subclass.h5ad` (도너×Subclass 2,005 × 36,601 → `pb$sums`) 와 `01_MTG/02_pseudobulk_donor_all.h5ad` (도너 84 × 36,601 → `pb$all`, 5 의 ALL 블록).
+행렬은 `layers/UMIs` → `layers/counts` → `X` 순서로 찾고 raw count 합이어야 한다 (비정수가 많으면 경고). obs 컬럼 이름이 다르면 `PB_*_COLS` 에 추가.
 데이터 경로와 h5ad 파일 이름은 `1.Prep.R` 맨 위 (`DATA_DIR <- "/BiO2/Store/Dream-challenge"`, `H5AD`, `TRUTH`), 산출물은 모든 스크립트의 `OUT_DIR` (기본 `2026hack/out/`).
 
 ### 회귀 설계 (`3.Regression.R`)
@@ -87,7 +90,7 @@ config 파일 없음 — 경로·설정은 **각 스크립트 맨 위 `## ---- �
 ```bash
 git clone https://github.com/jatober/2026hack.git && cd 2026hack && git checkout claude
 ls /BiO2/Store/Dream-challenge     # 1.Prep.R 의 H5AD / TRUTH 파일 이름과 같은지 확인
-# 1: 영역별 스트리밍 (영역당 10~20분)
+# 1: MTG 는 미리 만든 pseudobulk (obs 만 읽음, 몇 분), 나머지는 영역별 스트리밍 (영역당 10~20분)
 for r in itg stg mtg a9; do sbatch -J prep_$r -c 4 --mem=64G slurm/run.sh Rscript Script/1.Prep.R $r; done
 # 2 → 3 → 4, 5 (가벼움)
 sbatch -J mech -c 4 --mem=32G slurm/run.sh bash -c "Rscript Script/2.Mechanism.R && Rscript Script/3.Regression.R && Rscript Script/4.Predict.R && Rscript Script/5.MTG_6e10.R"
@@ -98,7 +101,7 @@ SLURM 없이 그냥 돌릴 때: `Rscript Script/1.Prep.R mtg` 처럼 바로 실�
 toy 로 한 바퀴 (로컬, 1분):
 
 ```r
-Sys.setenv(SEAAD_DATA = "work_toy/raw", SEAAD_OUT = "work_toy/out")
+Sys.setenv(SEAAD_DATA = "work_toy/raw", SEAAD_OUT = "work_toy/out", SEAAD_PB = "work_toy/pb")
 for (s in c("99.Toy_data", "1.Prep", "2.Mechanism", "3.Regression", "4.Predict", "5.MTG_6e10")) source(paste0("Script/", s, ".R"))
 ```
 

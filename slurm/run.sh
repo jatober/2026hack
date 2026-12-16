@@ -1,8 +1,8 @@
 #!/bin/bash
 # 아무 단계나 SLURM 으로 돌리는 래퍼. 서버 경로는 아래 "한 번만 고치기" 에서.
-#   sbatch -J donors -c 4  --mem=64G  slurm/run.sh python 01_donors.py --region mtg,a9,stg,itg
-#   sbatch -J pb_mtg -c 4  --mem=48G  slurm/run.sh python 02_pseudobulk.py --region mtg --level Subclass,supertype
-#   sbatch -J train  -c 16 --mem=16G  slurm/run.sh python 04_train.py --model ridge,rf
+#   sbatch -J donors -c 4  --mem=64G  slurm/run.sh Rscript 01_donors.R --region mtg,a9,stg,itg
+#   sbatch -J pb_mtg -c 4  --mem=48G  slurm/run.sh Rscript 02_pseudobulk.R --region mtg --level Subclass,supertype
+#   sbatch -J train  -c 16 --mem=16G  slurm/run.sh Rscript 04_train.R --model ridge,rf
 # 로그: logs/<jobname>_<jobid>.log (제출한 폴더 기준, sbatch -o 로 바꿀 수 있음)
 #SBATCH -J seaad
 #SBATCH -o logs/%x_%j.log

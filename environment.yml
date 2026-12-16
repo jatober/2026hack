@@ -2,14 +2,10 @@
 name: seaad
 channels: [conda-forge]
 dependencies:
-  - python=3.11
-  - numpy
-  - pandas
-  - pyarrow
-  - scipy
-  - scikit-learn
-  - h5py
-  - anndata>=0.11     # anndata.io.read_elem
-  - matplotlib
-  - tqdm
-  - aria2             # 00_download.sh 병렬 다운로드 (없으면 curl 로 대체)
+  - r-base=4.4
+  - r-hdf5r          # h5ad 스트리밍 읽기/쓰기 (hack/h5.R)
+  - r-matrix         # 희소 행렬
+  - r-ranger         # 04 의 --model rf
+  - r-jsonlite       # 03 의 manifest.json
+  - aria2            # 00_download.R 병렬 다운로드 (없으면 curl 로 대체)
+  - curl

@@ -1,12 +1,15 @@
 # HACKLOG
 
-결과 숫자 기록. 한 줄 = 한 실행. `tag` 는 `04_train.py` 가 찍는 것 그대로.
+결과 숫자 기록. 한 줄 = 한 실행. `tag` 는 `04_train.R` 가 찍는 것 그대로.
 
 ## 2026-12-16
 
 - 저장소 초판: 00 다운로드 → 01 도너 표 → 02 pseudobulk → 03 feature → 04 학습/평가. toy 데이터로 끝까지 동작 확인
   (toy: rf val ADNC QWK 0.84, test 0.81 — 코드 연결 확인용일 뿐 의미 없음).
 - 로컬 다운로드 속도: S3 연결당 0.3~4MB/s → 서버에서 aria2c 병렬로 받기로.
+- **전체 R 로 전환**: 00~04, 99, hack/ 모듈을 Python → R (hdf5r·Matrix·ranger). 중간 산출물 parquet/npz → .rds.
+  R 리더가 anndata(Python) 로 쓴 h5ad(categorical·nullable 컬럼) 를 그대로 읽는 것, QWK·RidgeCV(LOO α) 값이 sklearn 과 같은 것,
+  실제 `validation.csv` (43 도너, NeuN 전부 NA) 파싱 확인. toy: ridge val/test ADNC QWK 0.79/0.91, rf 0.90/0.90.
 
 ## 결과 표
 

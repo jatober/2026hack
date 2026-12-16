@@ -3,13 +3,18 @@
 # 출력: out/4_Predict/metrics.tsv (실행마다 누적), out/4_Predict/<tag>_<region>.csv ('predicted 6e10')
 
 library(data.table)
-source("Script/config.R")
+source("Script/Function/utils.R")
 source("Script/Function/mechanism_genes.R")
 
 ## ---- 설정 ----------------------------------------------------
+OUT_DIR <- Sys.getenv("SEAAD_OUT", "out")        # 산출물 폴더 (2026hack/out)
+TARGET  <- "6e10"
+COVARS  <- c("cov_age", "cov_male", "cov_apoe4", "cov_pmi")
+EVAL    <- c("stg", "itg")     # val, test
+SEED    <- 0
 FEATS   <- c("score")          # "score" (기전 점수) / "gene" (기전 유전자 z) / "cov" (공변량) 조합
 MECHS   <- names(MECHANISMS)
-TR      <- TRAIN               # "mtg" 만 쓰면 측두엽끼리
+TR      <- c("mtg", "a9")      # "mtg" 만 쓰면 측두엽끼리
 LAMBDAS <- 10^seq(-2, 3, length.out = 26)
 N_FOLD  <- 5
 TAG     <- paste0(TARGET, "_", paste(FEATS, collapse = "+"), "_tr-", paste(TR, collapse = "+"))

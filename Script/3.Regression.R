@@ -5,11 +5,15 @@
 
 library(data.table)
 library(ggplot2)
-source("Script/config.R")
+source("Script/Function/utils.R")
 source("Script/Function/mechanism_genes.R")
 
 ## ---- 설정 ----------------------------------------------------
-REG_REGIONS <- REGIONS$region[file.exists(file.path(OUT_DIR, REGIONS$region, "mech_score.tsv"))]
+OUT_DIR <- Sys.getenv("SEAAD_OUT", "out")        # 산출물 폴더 (2026hack/out)
+TARGET      <- "6e10"
+COVARS      <- c("cov_age", "cov_male", "cov_apoe4", "cov_pmi")
+REG_REGIONS <- c("mtg", "a9", "stg", "itg")
+REG_REGIONS <- REG_REGIONS[file.exists(file.path(OUT_DIR, REG_REGIONS, "mech_score.tsv"))]
 DISCOVERY   <- "mtg"
 MIN_N       <- 15
 FDR         <- 0.05

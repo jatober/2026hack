@@ -74,7 +74,8 @@ spec <- list(MTG = list(sprintf("TR%03d", 1:40), TRUE), A9 = list(sprintf("TR%03
              STG = list(sprintf("VA%03d", 1:15), FALSE), ITG = list(sprintf("TE%03d", 1:15), FALSE))
 for (r in names(spec)) {
   x <- make_region(spec[[r]][[1]], spec[[r]][[2]])
-  write_h5ad(sprintf("work_toy/raw/SEAAD_%s_RNAseq_DREAM.toy.h5ad", r), x$U, x$obs)
+  write_h5ad(file.path("work_toy/raw", c(MTG = "SEAAD_MTG_RNAseq_DREAM.2025-07-15.h5ad", A9 = "SEAAD_A9_RNAseq_DREAM.2025-07-15.h5ad",
+                                         STG = "SEAAD_STG_RNAseq_DREAM.2025-09-24.h5ad", ITG = "SEAAD_ITG_RNAseq_DREAM.2025-10-15.h5ad")[[r]]), x$U, x$obs)
   if (r == "STG") data.table::fwrite(x$truth, "work_toy/raw/validation.csv")
   if (r == "ITG") data.table::fwrite(x$truth, "work_toy/raw/test.csv")
   message(r, ": ", nrow(x$U), " cells")

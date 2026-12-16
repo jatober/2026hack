@@ -9,15 +9,15 @@ SEA-AD DREAM 챌린지(snRNA-seq → AD 병리 예측) 해커톤 코드. 과제�
   그래서 Claude 는 실제 데이터 결과를 직접 볼 수 없다. 사용자가 붙여 준 로그/숫자로 판단한다.
 - **모든 스크립트는 R, 섹션 단위 인터랙티브(RStudio) 스타일.** Python·CLI 인자 파서(optparse 류)를 만들지 않는다.
   사용자의 다른 저장소(`~/Documents/Github/Lung_singlecell`, `CRC_organotropism`, `bioinfoRutils`) 스타일을 따른다:
-  `library()` → `source("Script/config.R")` → `## ---- 설정 ----` 대문자 상수 → 함수 → `##Run` → `###Rstudio` 확인 섹션.
+  `library()` → `source("Script/Function/utils.R")` → `## ---- 설정 ----` 대문자 상수 (경로 포함) → 함수 → `##Run` → `###Rstudio` 확인 섹션.
   sbatch 용으로 1 만 첫 인자(영역 목록)를 받는다.
-- **목표는 Aβ(6e10) 회귀 하나** (`config.R` 의 `TARGET`). 다른 병리(AT8·NeuN·GFAP·병기)는 회귀·예측하지 않는다.
+- **목표는 Aβ(6e10) 회귀 하나** (각 스크립트의 `TARGET`). 다른 병리(AT8·NeuN·GFAP·병기)는 회귀·예측하지 않는다.
 - 분석 축은 **기전별 발현 → 6e10 회귀**. 기전·유전자 세트는 `Script/Function/mechanism_genes.R` 한 곳, Obsidian `PROJECTS/HACK_2026/Mechanism/` 노트와 id 를 맞춘다.
 - **push 는 `claude` 브랜치로** (main 직접 push 금지).
-- 서버 데이터: `/BiO2/Store/Dream-challenge/` (config.R `DATA_DIR`, 파일은 이름으로 찾음). 산출물은 `2026hack/out/`.
+- **config.R 을 만들지 않는다** (사용자 요청). 경로·설정은 각 스크립트 맨 위 설정 블록에 직접. 서버 데이터는 `1.Prep.R` 의 `DATA_DIR` (`/BiO2/Store/Dream-challenge`), 산출물은 각 스크립트의 `OUT_DIR` (`out/`).
 - 코드를 고친 뒤에는 로컬에서 toy 데이터(`Sys.setenv(SEAAD_DATA = "work_toy/raw", SEAAD_OUT = "work_toy/out")` 후 99 → 1 → 5 `source()`, README 의 toy 블록)로 확인하고 push 한다.
   로컬 R 패키지: hdf5r, Matrix, data.table, ggplot2, MASS (로컬 R 4.3 은 `R_LIBS_USER=~/Library/R/4.3/library` 에 Matrix 1.6-5 바이너리, fastSave 없음 → base saveRDS).
-- 경로·공통 파라미터는 `Script/config.R` 에서만 (`DATA_DIR`, `OUT_DIR`, 산출물 경로 `out_file()`), 공용 함수는 `Script/Function/`.
+- 공용 함수는 `Script/Function/` (`utils.R` 의 `out_file()` 이 산출물 경로).
   표는 `Fread`/`Fwrite` tsv (V1 = rownames), 객체는 `save_rds`/`read_rds` (fastSave pigz).
 
 ## 지켜야 할 것

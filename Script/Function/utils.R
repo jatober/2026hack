@@ -1,4 +1,8 @@
 library(data.table)
+library(Matrix)
+
+# 산출물 경로: out_file("mtg", "donors.tsv") → <OUT_DIR>/mtg/donors.tsv (폴더 자동 생성, OUT_DIR 은 각 스크립트 맨 위)
+out_file <- function(...) { f <- file.path(OUT_DIR, ...); dir.create(dirname(f), showWarnings = FALSE, recursive = TRUE); f }
 
 # --- 표 / 객체 입출력 (Fread/Fwrite: tsv, 첫 컬럼 V1 = rownames) ---------------------
 Fread <- function(file, rownames = TRUE) {
@@ -13,11 +17,11 @@ Fwrite <- function(x, file, rownames = TRUE) {
 }
 
 HAS_FASTSAVE <- requireNamespace("fastSave", quietly = TRUE)
-save_rds <- function(x, file) {
-  if (HAS_FASTSAVE) fastSave::saveRDS.pigz(x, file = file, n.cores = N_CORES) else saveRDS(x, file)
+save_rds <- function(x, file, n_cores = 8) {
+  if (HAS_FASTSAVE) fastSave::saveRDS.pigz(x, file = file, n.cores = n_cores) else saveRDS(x, file)
   message("→ ", file)
 }
-read_rds <- function(file) if (HAS_FASTSAVE) fastSave::readRDS.gz(file, threads = N_CORES) else readRDS(file)
+read_rds <- function(file, threads = 8) if (HAS_FASTSAVE) fastSave::readRDS.gz(file, threads = threads) else readRDS(file)
 
 # --- 통계 ---------------------------------------------------------------------
 # Lin's CCC (챌린지 Goal 2 공식 지표, 모분산)

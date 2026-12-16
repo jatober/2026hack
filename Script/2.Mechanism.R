@@ -5,11 +5,14 @@
 
 library(data.table)
 library(Matrix)
-source("Script/config.R")
+source("Script/Function/utils.R")
 source("Script/Function/mechanism_genes.R")
 
 ## ---- 설정 ----------------------------------------------------
-RUN_REGIONS <- REGIONS$region[file.exists(file.path(OUT_DIR, REGIONS$region, "pb.rds"))]
+OUT_DIR <- Sys.getenv("SEAAD_OUT", "out")        # 산출물 폴더 (2026hack/out)
+TRAIN       <- c("mtg", "a9")      # z 평균·SD 를 맞추는 영역
+RUN_REGIONS <- c("mtg", "a9", "stg", "itg")
+RUN_REGIONS <- RUN_REGIONS[file.exists(file.path(OUT_DIR, RUN_REGIONS, "pb.rds"))]
 MIN_CELLS   <- 20      # 도너 × 기전 세포타입 세포 수가 이보다 적으면 NA
 MIN_CPM     <- 1       # train 평균 CPM 미만 유전자 제외
 

@@ -6,11 +6,22 @@
 
 library(data.table)
 library(Matrix)
-source("Script/config.R")
+source("Script/Function/utils.R")
 source("Script/Function/h5ad.R")
 
 ## ---- 설정 ----------------------------------------------------
-RUN_REGIONS <- REGIONS$region[!is.na(REGIONS$h5ad)]
+DATA_DIR <- Sys.getenv("SEAAD_DATA", "/BiO2/Store/Dream-challenge")
+OUT_DIR <- Sys.getenv("SEAAD_OUT", "out")        # 산출물 폴더 (2026hack/out)
+H5AD  <- c(mtg = "SEAAD_MTG_RNAseq_DREAM.2025-07-15.h5ad",    # train
+           a9  = "SEAAD_A9_RNAseq_DREAM.2025-07-15.h5ad",     # train
+           stg = "SEAAD_STG_RNAseq_DREAM.2025-09-24.h5ad",    # val
+           itg = "SEAAD_ITG_RNAseq_DREAM.2025-10-15.h5ad")    # test
+TRUTH <- c(stg = "validation.csv", itg = "test.csv")        # val/test 정답 (train 은 obs 에 있음)
+CHUNK <- 200000                                             # 한 번에 읽는 세포 수
+DONOR <- "Donor ID"
+QUANT <- c("6e10" = "percent 6e10 positive area", "AT8" = "percent AT8 positive area",
+           "NeuN" = "percent NeuN positive area", "GFAP" = "percent GFAP positive area")
+RUN_REGIONS <- names(H5AD)
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args)) RUN_REGIONS <- strsplit(args[1], ",")[[1]]
 OBS_COLS <- c(DONOR, "Subclass", "Age at Death", "Sex", "APOE Genotype", "PMI", QUANT)
@@ -61,19 +72,19 @@ pseudobulk <- function(h5ad, obs) {
 ##Run
 ################################################################################
 for (r in RUN_REGIONS) {
-  h5ad <- REGIONS[r, "h5ad"]
-  message("\n===== ", r, " (", REGIONS[r, "split"], ") ", h5ad)
+  h5ad <- file.path(DATA_DIR, H5AD[[r]])
+  message("\n===== ", r, "  ", h5ad)
   obs <- read_obs(h5ad, intersect(OBS_COLS, obs_columns(h5ad)))
   obs[[DONOR]] <- as.character(obs[[DONOR]]); obs$Subclass <- as.character(obs$Subclass)
-  don <- make_donor_table(obs, REGIONS[r, "truth"])
+  don <- make_donor_table(obs, if (r %in% names(TRUTH)) file.path(DATA_DIR, TRUTH[[r]]) else NA)
   Fwrite(don, out_file(r, "donors.tsv"))
-  message("세포 ", format(nrow(obs), big.mark = ","), " / 도너 ", nrow(don), " / ", TARGET, " 결측 ", sum(is.na(don[[paste0("y_", TARGET)]])))
+  message("세포 ", format(nrow(obs), big.mark = ","), " / 도너 ", nrow(don), " / 6e10 결측 ", sum(is.na(don$y_6e10)))
   save_rds(pseudobulk(h5ad, obs), out_file(r, "pb.rds"))
   rm(obs); gc()
 }
 
 ## 영역 간 공유 도너 수 (train ↔ val/test 겹치면 누수)
-done <- REGIONS$region[file.exists(file.path(OUT_DIR, REGIONS$region, "donors.tsv"))]
+done <- names(H5AD)[file.exists(file.path(OUT_DIR, names(H5AD), "donors.tsv"))]
 ids <- lapply(setNames(done, done), function(r) rownames(Fread(out_file(r, "donors.tsv"))))
 print(outer(done, done, Vectorize(function(a, b) length(intersect(ids[[a]], ids[[b]])))) |> `dimnames<-`(list(done, done)))
 

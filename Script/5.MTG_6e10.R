@@ -6,9 +6,13 @@
 library(data.table)
 library(Matrix)
 library(ggplot2)
-source("Script/config.R")
+source("Script/Function/utils.R")
 
 ## ---- 설정 ----------------------------------------------------
+OUT_DIR <- Sys.getenv("SEAAD_OUT", "out")        # 산출물 폴더 (2026hack/out)
+TARGET     <- "6e10"
+COVARS     <- c("cov_age", "cov_male", "cov_apoe4", "cov_pmi")
+SEED       <- 0
 REGION     <- "mtg"
 MIN_CELLS  <- 20       # 도너 × 세포타입 세포 수 < 이 값이면 결측 (→ train 평균)
 MIN_DONOR  <- 0.7      # 세포 충분한 도너 비율이 이보다 낮은 세포타입 블록은 뺌

@@ -9,7 +9,7 @@
 
 ## 이 저장소의 목표: **Aβ(6e10) 회귀 하나**
 
-챌린지 타깃 중 회백질 6e10 % 양성 면적(Aβ 플라크)만 본다. 타깃은 `Script/config.R` 의 `TARGET <- "6e10"` 한 곳.
+챌린지 타깃 중 회백질 6e10 % 양성 면적(Aβ 플라크)만 본다. 타깃은 각 스크립트 설정의 `TARGET <- "6e10"`.
 3(회귀)·4(예측)·5(MTG ridge) 모두 이 하나만 회귀·예측·평가한다 (지표: CCC, 원 단위 %).
 1(준비)은 타깃과 무관하게 모든 정답 컬럼을 도너 표에 남긴다.
 
@@ -61,9 +61,8 @@ AD 기전을 14개로 나눠(논문 정리는 Obsidian `PROJECTS/HACK_2026/Mecha
 
 ```
 2026hack/Script/
-├── config.R              DATA_DIR (/BiO2/Store/Dream-challenge) · OUT_DIR (./out) · TARGET · 파일 찾기
 ├── Function/
-│   ├── utils.R           Fread/Fwrite, save_rds/read_rds, ccc, z, pseudobulk → log2CPM / 구성비 CLR
+│   ├── utils.R           out_file, Fread/Fwrite, save_rds/read_rds, ccc, z, pseudobulk → log2CPM / 구성비 CLR
 │   ├── h5ad.R            hdf5r 로 obs·var 읽기 + layers/UMIs 스트리밍 (for_rows)
 │   └── mechanism_genes.R 기전 14개: 세포타입, up/down 유전자, 가설 타깃, 근거 논문
 ├── 1.Prep.R              h5ad → out/<region>/donors.tsv (공변량 cov_* + y_*) + pb.rds (도너 × Subclass UMI 합)
@@ -74,8 +73,8 @@ AD 기전을 14개로 나눠(논문 정리는 Obsidian `PROJECTS/HACK_2026/Mecha
 └── 99.Toy_data.R         로컬 연습용 가짜 h5ad (work_toy/)
 ```
 
-데이터는 `/BiO2/Store/Dream-challenge/` 아래에서 파일 이름(`SEAAD_<MTG|A9|STG|ITG>_*.h5ad`, `validation*.csv`, `test*.csv`)으로 찾는다 (하위 폴더 OK).
-다른 곳이면 `SEAAD_DATA`, 산출물 위치는 `SEAAD_OUT` 환경변수로 바꾼다 (기본 `2026hack/out/`).
+config 파일 없음 — 경로·설정은 **각 스크립트 맨 위 `## ---- 설정 ----`** 에 직접 쓴다.
+데이터 경로와 h5ad 파일 이름은 `1.Prep.R` 맨 위 (`DATA_DIR <- "/BiO2/Store/Dream-challenge"`, `H5AD`, `TRUTH`), 산출물은 모든 스크립트의 `OUT_DIR` (기본 `2026hack/out/`).
 
 ### 회귀 설계 (`3.Regression.R`)
 - 영역(MTG, A9, STG, ITG)마다 **따로** 회귀 — 같은 도너가 MTG·A9 에 두 번 나오므로 합치지 않는다.
@@ -88,7 +87,7 @@ AD 기전을 14개로 나눠(논문 정리는 Obsidian `PROJECTS/HACK_2026/Mecha
 
 ```bash
 git clone https://github.com/jatober/2026hack.git && cd 2026hack && git checkout claude
-Rscript -e 'source("Script/config.R")'     # 데이터 파일 4개 + 정답 csv 가 잡히는지 확인
+ls /BiO2/Store/Dream-challenge     # 1.Prep.R 의 H5AD / TRUTH 파일 이름과 같은지 확인
 # 1: 영역별 스트리밍 (영역당 10~20분)
 for r in itg stg mtg a9; do sbatch -J prep_$r -c 4 --mem=64G slurm/run.sh Rscript Script/1.Prep.R $r; done
 # 2 → 3 → 4, 5 (가벼움)
